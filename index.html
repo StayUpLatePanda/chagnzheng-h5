@@ -9,6 +9,7 @@
 <meta name="description" content="沿着六处关键节点走一遍二万五千里：瑞金出发、遵义会议、四渡赤水、飞夺泸定桥、翻越雪山草地、胜利会师。">
 <meta property="og:title" content="足迹长征 · 90载长征路交互长图">
 <meta property="og:description" content="沿着六处关键节点走一遍二万五千里。">
+<link rel="preload" as="image" href="assets/bg_cover.webp" type="image/webp" fetchpriority="high">
 <style>
   *{margin:0;padding:0;box-sizing:border-box;-webkit-tap-highlight-color:transparent}
   html,body{width:100%;height:100%;overflow:hidden;background:#241512;font-family:"Songti SC","SimSun",serif}
@@ -104,8 +105,8 @@
 
   /* 会师页落款 */
   #seal{left:52px;top:996px;width:146px;height:146px;transform:rotate(-7deg);opacity:.92}
-  /* 按钮底边 1272px，落款放其下方两行，避免被 btn_prev 压住 */
-  #joinFoot{position:absolute;left:0;top:1290px;width:750px;text-align:center;pointer-events:none}
+  /* 落款两行总高 57px，底边须留在 1334px 画布内，避免被 overflow:hidden 裁掉 */
+  #joinFoot{position:absolute;left:0;top:1260px;width:750px;text-align:center;pointer-events:none}
   #joinFoot .l1{font-size:26px;line-height:30px;letter-spacing:5px;color:#F3E2C0;opacity:.92}
   #joinFoot .l2{margin-top:3px;font-family:"KaiTi","STKaiti",serif;font-size:19px;line-height:24px;letter-spacing:3px;color:#E7CFA6;opacity:.78}
 </style>
@@ -115,83 +116,83 @@
 
   <!-- 1 封面 -->
   <section class="page active" id="p1">
-    <img class="bg" src="assets/bg_cover.jpg" alt="">
-    <img class="el-static" id="flag" src="assets/deco_flag.png" alt="">
-    <img class="el-static" id="titleC" src="assets/title_cover.png" alt="">
-    <img class="el" id="btnStart" src="assets/btn_start.png" alt="开始重走长征路" onclick="go(2)">
+    <img class="bg" src="assets/bg_cover.webp" alt="" fetchpriority="high">
+    <img class="el-static" id="flag" src="assets/deco_flag.webp" alt="">
+    <img class="el-static" id="titleC" src="assets/title_cover.webp" alt="">
+    <img class="el" id="btnStart" src="assets/btn_start.webp" alt="开始重走长征路" onclick="go(2)">
   </section>
 
-  <!-- 2 目录 -->
+  <!-- 2 目录（首屏之后按需加载，下同：data-src 由 loadPage 换成 src） -->
   <section class="page" id="p2">
-    <img class="bg" src="assets/bg_menu.jpg" alt="">
-    <img class="el node" src="assets/node_1.png" style="left:125px;top:230px;width:500px" onclick="go(3)" alt="瑞金出发">
-    <img class="el node" src="assets/node_2.png" style="left:125px;top:380px;width:500px" onclick="go(4)" alt="遵义会议">
-    <img class="el node" src="assets/node_3.png" style="left:125px;top:530px;width:500px" onclick="go(5)" alt="四渡赤水">
-    <img class="el node" src="assets/node_4.png" style="left:125px;top:680px;width:500px" onclick="go(6)" alt="飞夺泸定桥">
-    <img class="el node" src="assets/node_5.png" style="left:125px;top:830px;width:500px" onclick="go(7)" alt="翻越雪山草地">
-    <img class="el node" src="assets/node_6.png" style="left:125px;top:980px;width:500px" onclick="go(8)" alt="胜利会师">
-    <img class="el" src="assets/btn_top.png" style="left:265px;top:1226px;width:220px;height:72px" onclick="go(1)" alt="回到封面">
+    <img class="bg" data-src="assets/bg_menu.webp" alt="" decoding="async">
+    <img class="el node" data-src="assets/node_1.webp" style="left:125px;top:230px;width:500px" onclick="go(3)" alt="瑞金出发" decoding="async">
+    <img class="el node" data-src="assets/node_2.webp" style="left:125px;top:380px;width:500px" onclick="go(4)" alt="遵义会议" decoding="async">
+    <img class="el node" data-src="assets/node_3.webp" style="left:125px;top:530px;width:500px" onclick="go(5)" alt="四渡赤水" decoding="async">
+    <img class="el node" data-src="assets/node_4.webp" style="left:125px;top:680px;width:500px" onclick="go(6)" alt="飞夺泸定桥" decoding="async">
+    <img class="el node" data-src="assets/node_5.webp" style="left:125px;top:830px;width:500px" onclick="go(7)" alt="翻越雪山草地" decoding="async">
+    <img class="el node" data-src="assets/node_6.webp" style="left:125px;top:980px;width:500px" onclick="go(8)" alt="胜利会师" decoding="async">
+    <img class="el" data-src="assets/btn_top.webp" style="left:265px;top:1226px;width:220px;height:72px" onclick="go(1)" alt="回到封面" decoding="async">
   </section>
 
   <!-- 3 瑞金出发 -->
   <section class="page" id="p3">
-    <img class="bg" src="assets/bg_ruijin.jpg" alt="">
+    <img class="bg" data-src="assets/bg_ruijin.webp" alt="" decoding="async">
     <svg class="rmap" id="rmapRuijin" viewBox="0 0 750 1334" preserveAspectRatio="xMidYMid meet" role="img" aria-label="瑞金出发至湘江段示意路线"></svg>
     <div class="hot" onclick="go(2)"></div>
-    <img class="el" src="assets/btn_expand.png" style="left:201px;top:896px;width:348px" onclick="openPop('ruijin')" alt="展开史实">
-    <img class="el" src="assets/btn_route.png" style="left:201px;top:996px;width:348px" onclick="showRoute('ruijin')" alt="查看路线">
-    <img class="el" src="assets/btn_next.png" style="left:245px;top:1188px;width:260px" onclick="go(4)" alt="下一节点">
+    <img class="el" data-src="assets/btn_expand.webp" style="left:201px;top:896px;width:348px" onclick="openPop('ruijin')" alt="展开史实" decoding="async">
+    <img class="el" data-src="assets/btn_route.webp" style="left:201px;top:996px;width:348px" onclick="showRoute('ruijin')" alt="查看路线" decoding="async">
+    <img class="el" data-src="assets/btn_next.webp" style="left:245px;top:1188px;width:260px" onclick="go(4)" alt="下一节点" decoding="async">
   </section>
 
   <!-- 4 遵义会议 -->
   <section class="page" id="p4">
-    <img class="bg" src="assets/bg_zunyi.jpg" alt="">
-    <img class="el-static" id="glow" src="assets/deco_lampglow.png" alt="">
-    <img class="el-static" id="lamp" src="assets/deco_lamp.png" alt="">
+    <img class="bg" data-src="assets/bg_zunyi.webp" alt="" decoding="async">
+    <img class="el-static" id="glow" data-src="assets/deco_lampglow.webp" alt="" decoding="async">
+    <img class="el-static" id="lamp" data-src="assets/deco_lamp.webp" alt="" decoding="async">
     <div class="hot" onclick="go(2)"></div>
-    <img class="el" src="assets/btn_expand.png" style="left:201px;top:896px;width:348px" onclick="openPop('zunyi')" alt="展开史实">
-    <img class="el" src="assets/btn_prev.png" style="left:55px;top:1188px;width:260px" onclick="go(3)" alt="上一节点">
-    <img class="el" src="assets/btn_next.png" style="left:435px;top:1188px;width:260px" onclick="go(5)" alt="下一节点">
+    <img class="el" data-src="assets/btn_expand.webp" style="left:201px;top:896px;width:348px" onclick="openPop('zunyi')" alt="展开史实" decoding="async">
+    <img class="el" data-src="assets/btn_prev.webp" style="left:55px;top:1188px;width:260px" onclick="go(3)" alt="上一节点" decoding="async">
+    <img class="el" data-src="assets/btn_next.webp" style="left:435px;top:1188px;width:260px" onclick="go(5)" alt="下一节点" decoding="async">
   </section>
 
   <!-- 5 四渡赤水 -->
   <section class="page" id="p5">
-    <img class="bg" src="assets/bg_chishui.jpg" alt="">
+    <img class="bg" data-src="assets/bg_chishui.webp" alt="" decoding="async">
     <svg class="rmap" id="rmapChishui" viewBox="0 0 750 1334" preserveAspectRatio="xMidYMid meet" role="img" aria-label="四渡赤水路线示意"></svg>
     <div class="hot" onclick="go(2)"></div>
-    <img class="el" src="assets/btn_expand.png" style="left:201px;top:896px;width:348px" onclick="openPop('chishui')" alt="展开史实">
-    <img class="el" src="assets/btn_route.png" style="left:201px;top:996px;width:348px" onclick="showRoute('chishui')" alt="查看路线">
-    <img class="el" src="assets/btn_prev.png" style="left:55px;top:1188px;width:260px" onclick="go(4)" alt="上一节点">
-    <img class="el" src="assets/btn_next.png" style="left:435px;top:1188px;width:260px" onclick="go(6)" alt="下一节点">
+    <img class="el" data-src="assets/btn_expand.webp" style="left:201px;top:896px;width:348px" onclick="openPop('chishui')" alt="展开史实" decoding="async">
+    <img class="el" data-src="assets/btn_route.webp" style="left:201px;top:996px;width:348px" onclick="showRoute('chishui')" alt="查看路线" decoding="async">
+    <img class="el" data-src="assets/btn_prev.webp" style="left:55px;top:1188px;width:260px" onclick="go(4)" alt="上一节点" decoding="async">
+    <img class="el" data-src="assets/btn_next.webp" style="left:435px;top:1188px;width:260px" onclick="go(6)" alt="下一节点" decoding="async">
   </section>
 
   <!-- 6 飞夺泸定桥 -->
   <section class="page" id="p6">
-    <img class="bg" src="assets/bg_luding.jpg" alt="">
-    <img class="el-static" id="chain" src="assets/deco_chain.png" alt="">
+    <img class="bg" data-src="assets/bg_luding.webp" alt="" decoding="async">
+    <img class="el-static" id="chain" data-src="assets/deco_chain.webp" alt="" decoding="async">
     <div class="hot" onclick="go(2)"></div>
-    <img class="el" src="assets/btn_expand.png" style="left:201px;top:896px;width:348px" onclick="openPop('luding')" alt="展开史实">
-    <img class="el" src="assets/btn_prev.png" style="left:55px;top:1188px;width:260px" onclick="go(5)" alt="上一节点">
-    <img class="el" src="assets/btn_next.png" style="left:435px;top:1188px;width:260px" onclick="go(7)" alt="下一节点">
+    <img class="el" data-src="assets/btn_expand.webp" style="left:201px;top:896px;width:348px" onclick="openPop('luding')" alt="展开史实" decoding="async">
+    <img class="el" data-src="assets/btn_prev.webp" style="left:55px;top:1188px;width:260px" onclick="go(5)" alt="上一节点" decoding="async">
+    <img class="el" data-src="assets/btn_next.webp" style="left:435px;top:1188px;width:260px" onclick="go(7)" alt="下一节点" decoding="async">
   </section>
 
   <!-- 7 翻越雪山草地 -->
   <section class="page" id="p7">
-    <img class="bg" src="assets/bg_snow.jpg" alt="">
+    <img class="bg" data-src="assets/bg_snow.webp" alt="" decoding="async">
     <div class="hot" onclick="go(2)"></div>
-    <img class="el" src="assets/btn_expand.png" style="left:201px;top:896px;width:348px" onclick="openPop('snow')" alt="展开史实">
-    <img class="el" src="assets/btn_prev.png" style="left:55px;top:1188px;width:260px" onclick="go(6)" alt="上一节点">
-    <img class="el" src="assets/btn_next.png" style="left:435px;top:1188px;width:260px" onclick="go(8)" alt="下一节点">
+    <img class="el" data-src="assets/btn_expand.webp" style="left:201px;top:896px;width:348px" onclick="openPop('snow')" alt="展开史实" decoding="async">
+    <img class="el" data-src="assets/btn_prev.webp" style="left:55px;top:1188px;width:260px" onclick="go(6)" alt="上一节点" decoding="async">
+    <img class="el" data-src="assets/btn_next.webp" style="left:435px;top:1188px;width:260px" onclick="go(8)" alt="下一节点" decoding="async">
   </section>
 
   <!-- 8 胜利会师 -->
   <section class="page" id="p8">
-    <img class="bg" src="assets/bg_join.jpg" alt="">
-    <img class="el-static" id="seal" src="assets/deco_seal.png" alt="">
+    <img class="bg" data-src="assets/bg_join.webp" alt="" decoding="async">
+    <img class="el-static" id="seal" data-src="assets/deco_seal.webp" alt="" decoding="async">
     <div id="joinFoot"><div class="l1">二万五千里 · 胜利会师</div><div class="l2">红军不怕远征难 · 万水千山只等闲</div></div>
     <div class="hot" onclick="go(2)"></div>
-    <img class="el" src="assets/btn_expand.png" style="left:170px;top:896px;width:348px" onclick="openPop('join')" alt="展开总结">
-    <img class="el" src="assets/btn_prev.png" style="left:245px;top:1188px;width:260px" onclick="go(7)" alt="上一节点">
+    <img class="el" data-src="assets/btn_expand.webp" style="left:170px;top:896px;width:348px" onclick="openPop('join')" alt="展开总结" decoding="async">
+    <img class="el" data-src="assets/btn_prev.webp" style="left:245px;top:1160px;width:260px" onclick="go(7)" alt="上一节点" decoding="async">
   </section>
 
   <!-- 弹窗 -->
@@ -205,7 +206,7 @@
         <div id="note">资料依据：《中国共产党历史》《长征史》等公开史料</div>
       </div>
       <div id="cardIn"></div>
-      <img id="closeBtn" src="assets/btn_close.png" alt="关闭">
+      <img id="closeBtn" src="assets/btn_close.webp" alt="关闭">
     </div>
   </div>
 </div>
@@ -227,9 +228,23 @@
   }
   window.addEventListener('resize', fit); fit();
 
+  // 页面图片按需加载：首屏只加载封面，其余页在空闲时逐个换入 src
+  var PAGE_LOADED = {};
+  function loadPage(n){
+    if (PAGE_LOADED[n]) return;
+    PAGE_LOADED[n] = true;
+    var imgs = document.querySelectorAll('#p' + n + ' img[data-src]');
+    Array.prototype.forEach.call(imgs, function(im){
+      im.src = im.getAttribute('data-src');
+      im.removeAttribute('data-src');
+    });
+  }
+  loadPage(2);
+
   var cur = 1;
   function go(n){
     if (n === cur) return;
+    loadPage(n);
     document.getElementById('p' + cur).classList.remove('active');
     document.getElementById('p' + n).classList.add('active');
     cur = n;
@@ -618,15 +633,19 @@
   (function(){
     var q = new URLSearchParams(location.search);
     var n = parseInt(q.get('p') || '1', 10);
-    if (n > 1) { document.getElementById('p1').classList.remove('active'); document.getElementById('p' + n).classList.add('active'); cur = n; }
+    if (n > 1) { loadPage(n); document.getElementById('p1').classList.remove('active'); document.getElementById('p' + n).classList.add('active'); cur = n; }
     if (q.get('pop')) openPop(q.get('pop'));
     if (q.get('route') === '1') { if (cur === 3) showRoute('ruijin'); if (cur === 5) showRoute('chishui'); }
 
-    // 首屏之后预加载其余页面，避免翻页时白屏
+    // 首屏加载完成后，空闲时依次预加载其余页面，避免翻页时白屏
     window.addEventListener('load', function(){
-      ['bg_menu','bg_ruijin','bg_zunyi','bg_chishui','bg_luding','bg_snow','bg_join'].forEach(function(n){
-        var im = new Image(); im.src = 'assets/' + n + '.jpg';
-      });
+      var rest = [3, 4, 5, 6, 7, 8], i = 0;
+      var idle = window.requestIdleCallback || function(fn){ return setTimeout(fn, 120); };
+      (function next(){
+        if (i >= rest.length) return;
+        loadPage(rest[i++]);
+        idle(next, { timeout: 900 });
+      })();
     });
   })();
 </script>
