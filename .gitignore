@@ -1,0 +1,11 @@
+# 只发布 H5 页面与运行素材；说明文档、设计稿与截图不纳入仓库
+.screenshots/
+design-proposal.html
+资料说明.html
+足迹长征-H5设计稿.pdf
+# 已被内联 SVG 路线取代的旧路线图片
+assets/route_ruijin.png
+assets/route_chishui_1.png
+assets/route_chishui_2.png
+assets/route_chishui_3.png
+assets/route_chishui_4.png

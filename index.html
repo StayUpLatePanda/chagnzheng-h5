@@ -1,0 +1,634 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="format-detection" content="telephone=no">
+<title>足迹长征 · 90载长征路交互长图</title>
+<meta name="description" content="沿着六处关键节点走一遍二万五千里：瑞金出发、遵义会议、四渡赤水、飞夺泸定桥、翻越雪山草地、胜利会师。">
+<meta property="og:title" content="足迹长征 · 90载长征路交互长图">
+<meta property="og:description" content="沿着六处关键节点走一遍二万五千里。">
+<style>
+  *{margin:0;padding:0;box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+  html,body{width:100%;height:100%;overflow:hidden;background:#241512;font-family:"Songti SC","SimSun",serif}
+  #stage{position:absolute;left:50%;top:50%;width:750px;height:1334px;transform-origin:50% 50%;
+    background:#EFE4CE;box-shadow:0 20px 60px rgba(0,0,0,.55);overflow:hidden}
+  .page{position:absolute;inset:0;opacity:0;transform:translateY(26px);pointer-events:none;
+    transition:opacity .42s ease,transform .42s ease;will-change:opacity,transform}
+  .page.active{opacity:1;transform:none;pointer-events:auto}
+  .bg{position:absolute;left:0;top:0;width:750px;height:1334px;display:block;user-select:none;-webkit-user-drag:none}
+  .el{position:absolute;display:block;user-select:none;-webkit-user-drag:none;cursor:pointer;transition:transform .18s ease,filter .18s ease}
+  .el:active{transform:scale(.97);filter:brightness(1.06)}
+  .el-static{position:absolute;display:block;pointer-events:none;user-select:none;-webkit-user-drag:none}
+  .hot{position:absolute;left:0;top:0;width:210px;height:92px;cursor:pointer}
+
+  /* 封面 */
+  #titleC{left:0;top:118px;width:750px;height:300px;opacity:0;transform:translateY(18px);
+    transition:opacity 1s ease .18s,transform 1s ease .18s}
+  .page.active #titleC{opacity:1;transform:none}
+  #flag{left:542px;top:352px;width:240px;height:300px;transform-origin:6% 89%;animation:flap 5.2s ease-in-out infinite}
+  @keyframes flap{0%,100%{transform:rotate(-1.2deg) scaleX(1)}45%{transform:rotate(1.4deg) scaleX(.985)}70%{transform:rotate(.4deg) scaleX(1)}}
+  #btnStart{left:95px;top:1140px;width:560px;height:112px;animation:breathe 3.4s ease-in-out infinite}
+  @keyframes breathe{0%,100%{filter:brightness(1)}50%{filter:brightness(1.1)}}
+
+  /* 遵义油灯 */
+  #glow{left:447px;top:823px;width:360px;height:360px;opacity:.6;animation:flicker 2.8s ease-in-out infinite}
+  #lamp{left:552px;top:900px;width:150px;height:200px;animation:lampSway 4.6s ease-in-out infinite;transform-origin:50% 100%}
+  @keyframes flicker{0%,100%{opacity:.42}22%{opacity:.70}38%{opacity:.48}56%{opacity:.80}74%{opacity:.52}}
+  @keyframes lampSway{0%,100%{transform:rotate(-.8deg)}50%{transform:rotate(.9deg)}}
+
+  /* 泸定铁索 */
+  #chain{left:0;top:630px;width:750px;height:760px;transform-origin:50% 0;animation:sway 6s ease-in-out infinite}
+  @keyframes sway{0%,100%{transform:rotate(-.28deg) translateX(-1px)}50%{transform:rotate(.32deg) translateX(2px)}}
+
+  /* 路线层：矢量路线卡（经纬度点换算为 750×1334 画布坐标） */
+  .rmap{position:absolute;left:0;top:0;width:750px;height:1334px;pointer-events:none;z-index:5}
+  .rclip{overflow:hidden}
+  .rpanel{fill:#F7EEDC;fill-opacity:.97}
+  .rhead{fill:#9B1B16}
+  .rtitle{fill:#F8ECD2;font-family:"Songti SC","SimSun",serif;font-size:30px;font-weight:700;letter-spacing:2px}
+  .rsub{fill:#8C1611;font-family:"KaiTi","STKaiti",serif;font-size:14px;letter-spacing:1px}
+  .rleg{display:none}
+  .rmap.show-leg .rleg{display:inline}
+  .rleg line{stroke:#7A2810;stroke-width:3;stroke-dasharray:7 6;stroke-linecap:round}
+  .rleg text{fill:#5C4A32;font-family:"KaiTi","STKaiti",serif;font-size:13px}
+  .rarrow{stroke:#7A2810;stroke-width:1.5;fill:none;stroke-linecap:round;stroke-linejoin:round}
+  .rbase{fill:none;stroke:#B9A27A;stroke-width:2;stroke-dasharray:2 7;stroke-opacity:.55}
+  .rseg{fill:none;stroke:#B0231C;stroke-width:3.6;stroke-linecap:round;stroke-linejoin:round;opacity:0;transition:opacity .45s ease}
+  .rseg.on{opacity:1}
+  .rnode{fill:#FFF8E7;stroke:#B0231C;stroke-width:2.4;opacity:0;transition:opacity .35s ease}
+  .rnode.on{opacity:1}
+  .rnode.end{fill:#B0231C}
+  .rlabel{opacity:0;transition:opacity .35s ease}
+  .rlabel.on{opacity:1}
+  .rlabel text{fill:#3D3025;font-family:"KaiTi","STKaiti",serif;font-size:15px;font-weight:700;paint-order:stroke;stroke:#F7EEDC;stroke-width:3.5;stroke-linejoin:round}
+  .rlabel .num{fill:#8C1611}
+  .rtag{font-size:12px;font-weight:400;fill:#7A6446;stroke-width:2.5}
+  .rfoot{fill:#8A6B44;font-family:"KaiTi","STKaiti",serif;font-size:12px;letter-spacing:.4px}
+  .rclose{cursor:pointer;pointer-events:auto}
+  .rclose circle{fill:#9B1B16}
+  .rclose text{fill:#F8ECD2;font-family:"KaiTi","STKaiti",serif;font-size:20px;font-weight:700}
+  .rbadge circle{fill:#9B1B16;stroke:#F7EEDC;stroke-width:2}
+  .rbadge text{fill:#F8ECD2;font-family:"KaiTi","STKaiti",serif;font-size:14px;font-weight:700}
+  .rnote{fill:#7A6446;font-family:"KaiTi","STKaiti",serif;font-size:13px;opacity:0;transition:opacity .35s ease}
+  .rnote.on{opacity:1}
+
+  /* 弹窗（文字层，缩放后依然清晰） */
+  #modal{position:absolute;inset:0;background:rgba(38,12,8,.58);opacity:0;pointer-events:none;
+    transition:opacity .3s ease;display:flex;align-items:center;justify-content:center;z-index:90}
+  #modal.on{opacity:1;pointer-events:auto}
+  #card{position:relative;width:680px;background:#F3E7CE;border:2.5px solid #9B1B16;border-radius:16px;
+    box-shadow:0 18px 46px rgba(40,16,8,.45);transform:scale(.92) translateY(10px);
+    transition:transform .34s cubic-bezier(.2,.9,.3,1.1)}
+  #modal.on #card{transform:none}
+  #cardIn{position:absolute;left:7px;top:7px;right:7px;bottom:7px;border:1px solid rgba(155,27,22,.38);
+    border-radius:11px;pointer-events:none}
+  #cardRule{position:absolute;left:36px;top:118px;bottom:82px;width:4px;background:rgba(155,27,22,.28);border-radius:2px}
+  #cardTxt .num{white-space:nowrap}
+  #cardHead{height:72px;border-radius:13px 13px 0 0;display:flex;align-items:center;justify-content:center;
+    background:linear-gradient(#A3241C,#8C1913);color:#F8ECD2;font-size:32px;font-weight:700;letter-spacing:3px}
+  #cardBody{padding:0 56px 0 56px}
+  #kicker{font-size:24px;letter-spacing:6px;color:#8C1611;opacity:.85;margin:36px 0 14px}
+  /* 中文断行下连续数字不可靠，统一 keep-all + anywhere 兜底；数字另由 .num 包住 */
+  #cardTxt{font-family:"KaiTi","STKaiti",serif;font-size:29px;line-height:52px;color:#3D3025;
+    text-align:justify;line-break:strict;word-break:keep-all;overflow-wrap:anywhere}
+  #cardTxt .num{white-space:nowrap}
+  #note{margin:22px 0 30px;font-family:"KaiTi","STKaiti",serif;font-size:19px;color:#8A6B44;opacity:.8}
+  #closeBtn{position:absolute;right:-16px;top:-16px;width:88px;cursor:pointer;transition:transform .18s}
+  #closeBtn:active{transform:scale(.92)}
+
+  /* 目录 */
+  .node{cursor:pointer;transition:filter .2s ease,transform .2s ease}
+  .node:active{filter:brightness(1.1);transform:scale(.98)}
+
+  /* 会师页落款 */
+  #seal{left:52px;top:996px;width:146px;height:146px;transform:rotate(-7deg);opacity:.92}
+  /* 按钮底边 1272px，落款放其下方两行，避免被 btn_prev 压住 */
+  #joinFoot{position:absolute;left:0;top:1290px;width:750px;text-align:center;pointer-events:none}
+  #joinFoot .l1{font-size:26px;line-height:30px;letter-spacing:5px;color:#F3E2C0;opacity:.92}
+  #joinFoot .l2{margin-top:3px;font-family:"KaiTi","STKaiti",serif;font-size:19px;line-height:24px;letter-spacing:3px;color:#E7CFA6;opacity:.78}
+</style>
+</head>
+<body>
+<div id="stage">
+
+  <!-- 1 封面 -->
+  <section class="page active" id="p1">
+    <img class="bg" src="assets/bg_cover.jpg" alt="">
+    <img class="el-static" id="flag" src="assets/deco_flag.png" alt="">
+    <img class="el-static" id="titleC" src="assets/title_cover.png" alt="">
+    <img class="el" id="btnStart" src="assets/btn_start.png" alt="开始重走长征路" onclick="go(2)">
+  </section>
+
+  <!-- 2 目录 -->
+  <section class="page" id="p2">
+    <img class="bg" src="assets/bg_menu.jpg" alt="">
+    <img class="el node" src="assets/node_1.png" style="left:125px;top:230px;width:500px" onclick="go(3)" alt="瑞金出发">
+    <img class="el node" src="assets/node_2.png" style="left:125px;top:380px;width:500px" onclick="go(4)" alt="遵义会议">
+    <img class="el node" src="assets/node_3.png" style="left:125px;top:530px;width:500px" onclick="go(5)" alt="四渡赤水">
+    <img class="el node" src="assets/node_4.png" style="left:125px;top:680px;width:500px" onclick="go(6)" alt="飞夺泸定桥">
+    <img class="el node" src="assets/node_5.png" style="left:125px;top:830px;width:500px" onclick="go(7)" alt="翻越雪山草地">
+    <img class="el node" src="assets/node_6.png" style="left:125px;top:980px;width:500px" onclick="go(8)" alt="胜利会师">
+    <img class="el" src="assets/btn_top.png" style="left:265px;top:1226px;width:220px;height:72px" onclick="go(1)" alt="回到封面">
+  </section>
+
+  <!-- 3 瑞金出发 -->
+  <section class="page" id="p3">
+    <img class="bg" src="assets/bg_ruijin.jpg" alt="">
+    <svg class="rmap" id="rmapRuijin" viewBox="0 0 750 1334" preserveAspectRatio="xMidYMid meet" role="img" aria-label="瑞金出发至湘江段示意路线"></svg>
+    <div class="hot" onclick="go(2)"></div>
+    <img class="el" src="assets/btn_expand.png" style="left:201px;top:896px;width:348px" onclick="openPop('ruijin')" alt="展开史实">
+    <img class="el" src="assets/btn_route.png" style="left:201px;top:996px;width:348px" onclick="showRoute('ruijin')" alt="查看路线">
+    <img class="el" src="assets/btn_next.png" style="left:245px;top:1188px;width:260px" onclick="go(4)" alt="下一节点">
+  </section>
+
+  <!-- 4 遵义会议 -->
+  <section class="page" id="p4">
+    <img class="bg" src="assets/bg_zunyi.jpg" alt="">
+    <img class="el-static" id="glow" src="assets/deco_lampglow.png" alt="">
+    <img class="el-static" id="lamp" src="assets/deco_lamp.png" alt="">
+    <div class="hot" onclick="go(2)"></div>
+    <img class="el" src="assets/btn_expand.png" style="left:201px;top:896px;width:348px" onclick="openPop('zunyi')" alt="展开史实">
+    <img class="el" src="assets/btn_prev.png" style="left:55px;top:1188px;width:260px" onclick="go(3)" alt="上一节点">
+    <img class="el" src="assets/btn_next.png" style="left:435px;top:1188px;width:260px" onclick="go(5)" alt="下一节点">
+  </section>
+
+  <!-- 5 四渡赤水 -->
+  <section class="page" id="p5">
+    <img class="bg" src="assets/bg_chishui.jpg" alt="">
+    <svg class="rmap" id="rmapChishui" viewBox="0 0 750 1334" preserveAspectRatio="xMidYMid meet" role="img" aria-label="四渡赤水路线示意"></svg>
+    <div class="hot" onclick="go(2)"></div>
+    <img class="el" src="assets/btn_expand.png" style="left:201px;top:896px;width:348px" onclick="openPop('chishui')" alt="展开史实">
+    <img class="el" src="assets/btn_route.png" style="left:201px;top:996px;width:348px" onclick="showRoute('chishui')" alt="查看路线">
+    <img class="el" src="assets/btn_prev.png" style="left:55px;top:1188px;width:260px" onclick="go(4)" alt="上一节点">
+    <img class="el" src="assets/btn_next.png" style="left:435px;top:1188px;width:260px" onclick="go(6)" alt="下一节点">
+  </section>
+
+  <!-- 6 飞夺泸定桥 -->
+  <section class="page" id="p6">
+    <img class="bg" src="assets/bg_luding.jpg" alt="">
+    <img class="el-static" id="chain" src="assets/deco_chain.png" alt="">
+    <div class="hot" onclick="go(2)"></div>
+    <img class="el" src="assets/btn_expand.png" style="left:201px;top:896px;width:348px" onclick="openPop('luding')" alt="展开史实">
+    <img class="el" src="assets/btn_prev.png" style="left:55px;top:1188px;width:260px" onclick="go(5)" alt="上一节点">
+    <img class="el" src="assets/btn_next.png" style="left:435px;top:1188px;width:260px" onclick="go(7)" alt="下一节点">
+  </section>
+
+  <!-- 7 翻越雪山草地 -->
+  <section class="page" id="p7">
+    <img class="bg" src="assets/bg_snow.jpg" alt="">
+    <div class="hot" onclick="go(2)"></div>
+    <img class="el" src="assets/btn_expand.png" style="left:201px;top:896px;width:348px" onclick="openPop('snow')" alt="展开史实">
+    <img class="el" src="assets/btn_prev.png" style="left:55px;top:1188px;width:260px" onclick="go(6)" alt="上一节点">
+    <img class="el" src="assets/btn_next.png" style="left:435px;top:1188px;width:260px" onclick="go(8)" alt="下一节点">
+  </section>
+
+  <!-- 8 胜利会师 -->
+  <section class="page" id="p8">
+    <img class="bg" src="assets/bg_join.jpg" alt="">
+    <img class="el-static" id="seal" src="assets/deco_seal.png" alt="">
+    <div id="joinFoot"><div class="l1">二万五千里 · 胜利会师</div><div class="l2">红军不怕远征难 · 万水千山只等闲</div></div>
+    <div class="hot" onclick="go(2)"></div>
+    <img class="el" src="assets/btn_expand.png" style="left:170px;top:896px;width:348px" onclick="openPop('join')" alt="展开总结">
+    <img class="el" src="assets/btn_prev.png" style="left:245px;top:1188px;width:260px" onclick="go(7)" alt="上一节点">
+  </section>
+
+  <!-- 弹窗 -->
+  <div id="modal">
+    <div id="card">
+      <div id="cardHead"></div>
+      <div id="cardRule"></div>
+      <div id="cardBody">
+        <div id="kicker">史 实 档 案</div>
+        <div id="cardTxt"></div>
+        <div id="note">资料依据：《中国共产党历史》《长征史》等公开史料</div>
+      </div>
+      <div id="cardIn"></div>
+      <img id="closeBtn" src="assets/btn_close.png" alt="关闭">
+    </div>
+  </div>
+</div>
+
+<script>
+  var POPUPS = {
+    ruijin:  { t: '瑞金出发 · 1934.10', b: '1934年10月，由于第五次反“围剿”失利，中央红军主力8.6万余人从江西瑞金、于都等地出发，踏上战略转移之路。10月17日夜，红军渡过于都河，开始了举世闻名的二万五千里长征。' },
+    zunyi:   { t: '遵义会议 · 1935.01', b: '1935年1月15日至17日，中共中央政治局在遵义召开扩大会议。会议集中纠正了“左”倾教条主义的军事错误，实际确立了毛泽东在党和红军中的领导地位，成为党的历史上一个生死攸关的转折点。' },
+    chishui: { t: '四渡赤水 · 1935.01—03', b: '1935年1月至3月，红军在川黔滇边界四次渡过赤水河。毛泽东指挥红军声东击西、迂回穿插，先后佯攻贵阳、威逼昆明，摆脱了几十万国民党军的围追堵截，被誉为军事指挥的“得意之笔”。' },
+    luding:  { t: '飞夺泸定桥 · 1935.05', b: '1935年5月，红军先头部队一昼夜奔袭240里赶到泸定桥。5月29日，22名突击队员冒着枪林弹雨，攀着悬空的13根铁索匍匐前进，夺下桥头阵地，为全军打开了北上通道。' },
+    snow:    { t: '翻越雪山草地 · 1935.06—08', b: '1935年6月起，红军相继翻越夹金山等数座海拔4000米以上的雪山；8月进入茫茫松潘草地，泥沼遍布、粮尽草绝。无数战士倒在这条路上，队伍却始终没有停下脚步。' },
+    join:    { t: '胜利会师 · 1936.10', b: '1936年10月，红一、红二、红四方面军先后在甘肃会宁、静宁将台堡会师，宣告长征胜利结束。两年间，红军跨越十余省，翻越18座大山，渡过24条大河，行程二万五千里。' }
+  };
+
+  var stage = document.getElementById('stage');
+  function fit(){
+    var s = Math.min(window.innerWidth / 750, window.innerHeight / 1334);
+    stage.style.transform = 'translate(-50%,-50%) scale(' + s + ')';
+  }
+  window.addEventListener('resize', fit); fit();
+
+  var cur = 1;
+  function go(n){
+    if (n === cur) return;
+    document.getElementById('p' + cur).classList.remove('active');
+    document.getElementById('p' + n).classList.add('active');
+    cur = n;
+    closePop();
+    resetRoutes();
+  }
+
+  // ── 矢量路线图：坐标来源为公开地名经纬度（WGS-84 近似取整），坐标为手工连线示意 ──
+  // points[i] = { n: 地名, c: [经度, 纬度, 标注朝向 'l'|'r'|'t'|'b'|'tl'|'tr'|'bl'|'br', 隐藏标签] }
+  var ROUTE_DEFS = {
+    ruijin: {
+      panel: { x: 30, y: 56, w: 690, h: 824 },
+      mapBox: { x: 52, y: 196, w: 646, h: 560 },   // 地图可用区（避开标题、脚注）
+      title: '瑞金出发 · 湘江段', sub: '1934.10 — 1934.11 ｜ 于都河出发 · 突破四道封锁线',
+      note: '示意：点位按经纬度投射，折线为地名点连线，非逐日行军轨迹',
+      // 顺序即史实时序（10月瑞金→于都→信丰→仁化→汝城→道县→全州→脚山铺→界首湘江）
+      points: [
+        { n: '瑞金',   c: [116.027, 25.885, 'tr'] },
+        { n: '于都',   c: [115.410, 25.954, 'tl'] },
+        { n: '信丰',   c: [114.920, 25.390, 'bl'] },
+        { n: '仁化',   c: [113.750, 25.090, 't', 1] },
+        { n: '汝城',   c: [113.685, 25.533, 't', 1] },
+        { n: '道县',   c: [111.595, 25.529, 'b', 1] },
+        { n: '全州',   c: [111.068, 25.930, 'tr'] },
+        { n: '脚山铺', c: [110.960, 25.850, 'tr', 1] },
+        { n: '界首',   c: [110.754, 25.733, 'l'] }
+      ],
+      path: [0, 1, 2, 3, 4, 5, 6, 7, 8]
+    },
+    chishui: {
+      panel: { x: 30, y: 42, w: 690, h: 850 },
+      mapBox: { x: 60, y: 206, w: 630, h: 500 },
+      title: '四渡赤水', sub: '1935.01 — 1935.03 ｜ 赤水河两岸四次往返穿插',
+      note: '示意：经度/纬度取近邻地名点，编号 1—4 为渡河次序',
+      points: [
+        { n: '扎西',   c: [105.000, 27.850, 'l'] },
+        { n: '太平渡', c: [106.041, 28.135, 'tl'] },
+        { n: '二郎滩', c: [106.160, 28.130, 'tr'] },
+        { n: '土城',   c: [106.008, 28.286, 'l'] },
+        { n: '元厚',   c: [105.930, 28.430, 'tl'] },
+        { n: '茅台',   c: [106.370, 27.851, 'r'] },
+        { n: '淋滩',   c: [106.110, 28.010, 'br'] },
+        { n: '乌江',   c: [106.450, 27.500, 'b'] }
+      ],
+      // 每段：渡河后的行动路径（渡口→集结/佯动地），保留史实地名
+      segs: [
+        { idx: [1, 3, 4, 0], label: '一渡 1935.01.29', short: '01.29', badge: [430, 512] },
+        { idx: [0, 4, 3, 1, 2], label: '二渡 1935.02.18', short: '02.18', badge: [318, 372] },
+        { idx: [2, 1, 3, 5], label: '三渡 1935.03.16', short: '03.16', badge: [600, 372] },
+        { idx: [5, 6, 3, 1, 2, 7], label: '四渡 1935.03.21', short: '03.21', badge: [640, 600] }
+      ],
+      // 图下四渡说明表（顺序即史实）
+      legend: [
+        ['①', '1935.01.29 西渡', '土城、元厚 → 川南古蔺、扎西'],
+        ['②', '1935.02.18 东渡', '太平渡、二郎滩 → 黔北遵义'],
+        ['③', '1935.03.16 西渡', '茅台 → 古蔺、叙永'],
+        ['④', '1935.03.21 东渡', '太平渡、二郎滩 → 乌江、贵阳']
+      ]
+    }
+  };
+
+  // 经纬度 → 画布坐标（等距圆柱投影；kx 校正经度收缩，保持东西/南北比例）
+  function projectPts(def){
+    var pts = def.points;
+    var lons = pts.map(function(p){ return p.c[0]; });
+    var lats = pts.map(function(p){ return p.c[1]; });
+    var minLon = Math.min.apply(null, lons), maxLon = Math.max.apply(null, lons);
+    var minLat = Math.min.apply(null, lats), maxLat = Math.max.apply(null, lats);
+    var kx = Math.cos((minLat + maxLat) / 2 * Math.PI / 180);
+    var spanX = Math.max((maxLon - minLon) * kx, 1e-6);
+    var spanY = Math.max(maxLat - minLat, 1e-6);
+    var box = def.mapBox;
+    var s = Math.min(box.w / spanX, box.h / spanY);
+    var w = spanX * s, h = spanY * s;
+    var ox = box.x + (box.w - w) / 2;
+    var oy = box.y + (box.h - h) / 2;
+    return pts.map(function(p, i){
+      return {
+        i: i,
+        x: ox + (p.c[0] - minLon) * kx * s,
+        y: oy + (maxLat - p.c[1]) * s,
+        name: p.n, dir: p.c[2], hide: !!p.c[3]
+      };
+    });
+  }
+
+  // 平滑折线（Catmull-Rom → 三次贝塞尔），端点保持尖锐
+  function smoothPath(ps){
+    if (ps.length < 2) return '';
+    var d = 'M' + ps[0].x.toFixed(1) + ',' + ps[0].y.toFixed(1);
+    for (var i = 0; i < ps.length - 1; i++){
+      var p0 = ps[i - 1] || ps[i], p1 = ps[i], p2 = ps[i + 1], p3 = ps[i + 2] || ps[i + 1];
+      var c1x = p1.x + (p2.x - p0.x) / 6, c1y = p1.y + (p2.y - p0.y) / 6;
+      var c2x = p2.x - (p3.x - p1.x) / 6, c2y = p2.y - (p3.y - p1.y) / 6;
+      d += ' C' + c1x.toFixed(1) + ',' + c1y.toFixed(1) + ' ' +
+                  c2x.toFixed(1) + ',' + c2y.toFixed(1) + ' ' +
+                  p2.x.toFixed(1) + ',' + p2.y.toFixed(1);
+    }
+    return d;
+  }
+
+  function svgEl(tag, attrs, text){
+    var el = document.createElementNS('http://www.w3.org/2000/svg', tag);
+    if (attrs) for (var k in attrs) el.setAttribute(k, attrs[k]);
+    if (text != null) el.textContent = text;
+    return el;
+  }
+
+  // 组装一张路线卡：面板 + 标题 + 路线 + 节点 + 地名 + 图例 + 关闭。
+  // 折线固定为“未着色”底图；高亮通过 on 类由时间轴点亮，避免半途重排。
+  function buildRouteMap(svg, kind){
+    var def = ROUTE_DEFS[kind];
+    if (!def || svg.childNodes.length) return def;
+    var p = def.panel;
+    var xy = projectPts(def);
+    var lg = svg.appendChild(svgEl('g', { 'class': 'rmap-layer' }));
+
+    // 半透明纸底，保证地名在任意背景上可读
+    lg.appendChild(svgEl('rect', { 'class': 'rpanel', x: p.x, y: p.y, width: p.w, height: p.h, rx: 14 }));
+    lg.appendChild(svgEl('path', { 'class': 'rhead', d: 'M' + (p.x + 14) + ',' + p.y +
+      ' H' + (p.x + p.w - 14) + ' Q' + (p.x + p.w) + ',' + p.y + ' ' + (p.x + p.w) + ',' + (p.y + 14) +
+      ' V' + (p.y + 86) + ' H' + p.x + ' V' + (p.y + 14) +
+      ' Q' + p.x + ',' + p.y + ' ' + (p.x + 14) + ',' + p.y + ' Z' }));
+    lg.appendChild(svgEl('text', { 'class': 'rtitle', x: p.x + 36, y: p.y + 58 }, def.title));
+    lg.appendChild(svgEl('text', { 'class': 'rsub', x: p.x + 36, y: p.y + 122 }, def.sub));
+
+    // 地图内容统一裁到面板内，避免文字/线条溢出到纸底外
+    var clipId = 'rclip-' + kind;
+    var clip = svgEl('clipPath', { id: clipId });
+    clip.appendChild(svgEl('rect', { x: p.x, y: p.y + 4, width: p.w, height: p.h - 4, rx: 14 }));
+    svg.appendChild(clip);
+    var body = lg.appendChild(svgEl('g', { 'clip-path': 'url(#' + clipId + ')' }));
+
+    // 路线层：先铺底，再按时间轴点亮
+    var lineG = body.appendChild(svgEl('g', { 'class': 'rline' }));
+    var nodeG = body.appendChild(svgEl('g', { 'class': 'rnodeG' }));
+    var labG  = body.appendChild(svgEl('g', { 'class': 'rlab' }));
+    var markG = body.appendChild(svgEl('g', { 'class': 'rmark' }));
+
+    var segEls = [];
+    if (def.path) {
+      // 连续路线：一条完整路径，终点落在湘江
+      var full = def.path.map(function(i){ return xy[i]; });
+      var path = smoothPath(full);
+      lineG.appendChild(svgEl('path', { 'class': 'rbase', d: path }));
+      var lit = svgEl('path', { 'class': 'rseg', d: path });
+      segEls.push({ el: lit, seg: { idx: def.path.slice() } });
+      lineG.appendChild(lit);
+    } else {
+      // 分段路线：第 i 段 = 从第 i 个渡口到“渡河后集结地”的折线，次序即史实
+      def.segs.forEach(function(seg){
+        var ps = seg.idx.map(function(i){ return xy[i]; });
+        var d = smoothPath(ps);
+        lineG.appendChild(svgEl('path', { 'class': 'rbase', d: d }));
+        var lit = svgEl('path', { 'class': 'rseg', d: d });
+        segEls.push({ el: lit, seg: seg });
+        lineG.appendChild(lit);
+      });
+    }
+
+    // 节点与地名
+    xy.forEach(function(pt){
+      var c = svgEl('circle', { 'class': 'rnode', cx: pt.x, cy: pt.y, r: 6.5 });
+      nodeG.appendChild(c);
+      pt.node = c;
+      if (!pt.hide) {
+        var g = svgEl('g', { 'class': 'rlabel' });
+        var tx = pt.x, ty = pt.y, anchor = 'start';
+        var dir = pt.dir || 'r';
+        if (dir === 'l' || dir === 'tl' || dir === 'bl') anchor = 'end';
+        if (dir === 'tl') { ty = pt.y - 14; tx = pt.x - 10; }
+        else if (dir === 'tr') { ty = pt.y - 14; tx = pt.x + 10; }
+        else if (dir === 'bl') { ty = pt.y + 20; tx = pt.x - 10; }
+        else if (dir === 'br') { ty = pt.y + 20; tx = pt.x + 10; }
+        else if (dir === 't') { ty = pt.y - 15; anchor = 'middle'; }
+        else if (dir === 'b') { ty = pt.y + 23; anchor = 'middle'; }
+        else if (dir === 'l') { anchor = 'end'; tx = pt.x - 12; ty = pt.y + 5; }
+        else { anchor = 'start'; tx = pt.x + 12; ty = pt.y + 5; }
+        // 地名贴边时收回到面板内，避免被裁切
+        var est = pt.name.length * 15 + 6;
+        if (anchor === 'start' && tx + est > p.x + p.w - 18) tx = p.x + p.w - 18 - est;
+        if (anchor === 'end' && tx - est < p.x + 18) tx = p.x + 18 + est;
+        if (anchor === 'middle' && tx - est / 2 < p.x + 18) tx = p.x + 18 + est / 2;
+        if (anchor === 'middle' && tx + est / 2 > p.x + p.w - 18) tx = p.x + p.w - 18 - est / 2;
+        g.appendChild(svgEl('text', { x: tx, y: ty, 'text-anchor': anchor }, pt.name));
+        labG.appendChild(g);
+        pt.label = g;
+      } else {
+        pt.label = null;
+      }
+    });
+
+    // 四渡：为每段选一个“渡口”中点（取该段首尾渡口的几何中点），放序号圆标与日期
+    if (def.segs) {
+      def.segs.forEach(function(seg, si){
+        // 段号位置：优先用数据里手写坐标（避免叠压），否则取渡口连线中点
+        var bx, by;
+        if (seg.badge) { bx = seg.badge[0]; by = seg.badge[1]; }
+        else {
+          var a = xy[seg.idx[0]], b = xy[seg.idx[1]];
+          bx = (a.x + b.x) / 2; by = (a.y + b.y) / 2;
+        }
+        var g = svgEl('g', { 'class': 'rlabel' });
+        g.appendChild(svgEl('circle', { cx: bx, cy: by, r: 13 }));
+        g.appendChild(svgEl('text', { x: bx, y: by + 5, 'text-anchor': 'middle' }, String(si + 1)));
+        markG.appendChild(g);
+        segEls[si].mark = g;
+        // 段号旁的小字：渡河日期
+        var lbl = svgEl('text', { 'class': 'rlabel rtag', x: bx + (si % 2 ? 19 : -19), y: by + 4,
+          'text-anchor': si % 2 ? 'start' : 'end' }, seg.short || '');
+        markG.appendChild(lbl);
+        segEls[si].tag = lbl;
+      });
+    }
+
+    // 图下说明区：四渡的日期与渡口（可核对）
+    var rows = [];
+    if (def.legend) {
+      var fy = p.y + p.h - 216;
+      def.legend.forEach(function(row, i){
+        var t = svgEl('text', { 'class': 'rnote rlegrow', x: p.x + 44, y: fy + i * 30 });
+        t.innerHTML = '<tspan fill="#9B1B16" font-weight="700">' + row[0] + ' ' + row[1] + '</tspan>' +
+                      '<tspan dx="10">' + row[2] + '</tspan>';
+        body.appendChild(t);
+        rows.push(t);
+      });
+    }
+    if (def.note) {
+      body.appendChild(svgEl('text', { 'class': 'rfoot', x: p.x + 44, y: p.y + p.h - 28 }, def.note));
+    }
+
+    // 关闭按钮：与史实弹窗一致的“右上角”操作预期
+    var close = svgEl('g', { 'class': 'rclose' });
+    close.appendChild(svgEl('circle', { cx: p.x + p.w - 46, cy: p.y + 44, r: 18 }));
+    close.appendChild(svgEl('text', { x: p.x + p.w - 46, y: p.y + 51, 'text-anchor': 'middle' }, '×'));
+    close.addEventListener('click', closeRoute);
+    lg.appendChild(close);
+
+    svg._rmap = { def: def, xy: xy, segs: segEls, rows: rows, root: lg };
+    return def;
+  }
+
+  function routeActs(kind){
+    var svg = document.getElementById(kind === 'ruijin' ? 'rmapRuijin' : 'rmapChishui');
+    return svg;
+  }
+
+  var timers = [];
+  function clearRouteTimers(){
+    timers.forEach(clearTimeout); timers = [];
+  }
+
+  function resetRoutes(){
+    clearRouteTimers();
+    ['rmapRuijin', 'rmapChishui'].forEach(function(id){
+      var svg = document.getElementById(id);
+      if (!svg) return;
+      svg.classList.remove('show-leg');
+      var st = svg._rmap;
+      if (!st) return;
+      Array.prototype.forEach.call(svg.querySelectorAll('.on'), function(el){
+        el.classList.remove('on');
+        if (el.tagName === 'path') el.style.strokeDashoffset = '';
+      });
+      st.xy.forEach(function(pt){
+        pt.node.classList.remove('on');
+        if (pt.label) pt.label.classList.remove('on');
+      });
+      if (st.rows) st.rows.forEach(function(r){ r.classList.remove('on'); });
+    });
+  }
+
+  function closeRoute(){
+    resetRoutes();
+  }
+
+  // 时间轴：底图 → 按史实顺序（节点）点亮 → 路线擦入
+  function showRoute(kind){
+    var svg = routeActs(kind);
+    var def = buildRouteMap(svg, kind);
+    if (!def) return;
+    var st = svg._rmap;
+    resetRoutes();
+
+    // 图例/面板随卡片立即出现，路线本体按次序点亮
+    svg.classList.add('show-leg');
+
+    if (def.path) {
+      // 连续路线：边加节点边擦线，最后落在界首（湘江）
+      var full = def.path.slice();
+      var el = st.segs[0].el;
+      var total = applyDash(el);
+      el.style.transition = 'none';
+      el.style.strokeDashoffset = total;
+      el.getBoundingClientRect();
+      el.style.transition = 'stroke-dashoffset 1.6s ease, opacity .35s ease';
+      el.style.strokeDashoffset = 0;
+      el.classList.add('on');
+      full.forEach(function(idx, i){
+        timers.push(setTimeout(function(){
+          var pt = st.xy[idx];
+          pt.node.classList.add('on');
+          if (pt.label) pt.label.classList.add('on');
+        }, 100 + i * 190));
+      });
+    } else {
+      // 四渡：每段独立擦入，节点与说明行随段点亮，段号依序出现
+      var done = {};
+      st.segs.forEach(function(s, si){
+        var base = 160 + si * 900;
+        timers.push(setTimeout(function(){
+          var total = applyDash(s.el);
+          s.el.style.transition = 'none';
+          s.el.style.strokeDashoffset = total;
+          s.el.getBoundingClientRect();
+          s.el.style.transition = 'stroke-dashoffset .62s ease, opacity .3s ease';
+          s.el.style.strokeDashoffset = 0;
+          s.el.classList.add('on');
+          s.seg.idx.forEach(function(idx, k){
+            var pt = st.xy[idx];
+            if (done[idx]) return;
+            done[idx] = true;
+            timers.push(setTimeout(function(){
+              pt.node.classList.add('on');
+              if (pt.label) pt.label.classList.add('on');
+            }, 140 + k * 120));
+          });
+          if (s.mark) s.mark.classList.add('on');
+          if (s.tag) s.tag.classList.add('on');
+          if (st.rows && st.rows[si]) st.rows[si].classList.add('on');
+        }, base));
+      });
+    }
+  }
+  // 给路径设置描边虚线长度，返回总长度用于“线擦入”
+  function applyDash(el){
+    var len = 0;
+    try { len = el.getTotalLength(); } catch (e) {}
+    if (!len) len = 1200;
+    el.style.strokeDasharray = len + ' ' + len;
+    return len;
+  }
+
+  // 把数字（年份、日期、人数、里程、世纪）连同紧邻的量词包成不可拆分的片段，避免"1934年"被断成"1 / 0月"
+  function protectNums(txt){
+    return txt.replace(/(\d[\d.]*[年月日里万人余米]*)/g, function(m){ return '<span class="num">' + m + '</span>'; });
+  }
+
+  function openPop(id){
+    var p = POPUPS[id];
+    if (!p) return;
+    document.getElementById('cardHead').textContent = p.t;
+    document.getElementById('cardTxt').innerHTML = protectNums(p.b);
+    document.getElementById('modal').classList.add('on');
+  }
+  function closePop(){
+    document.getElementById('modal').classList.remove('on');
+  }
+
+  document.getElementById('modal').addEventListener('click', function(e){
+    if (e.target === this) closePop();
+  });
+  document.getElementById('closeBtn').addEventListener('click', closePop);
+
+  document.addEventListener('keydown', function(e){
+    if (e.key === 'ArrowRight' && cur < 8) go(cur + 1);
+    if (e.key === 'ArrowLeft' && cur > 1) go(cur - 1);
+    if (e.key === 'Escape') closePop();
+  });
+
+  // 详情页上滑 / 下滑切换节点
+  var ty = 0, tx = 0;
+  stage.addEventListener('touchstart', function(e){
+    ty = e.touches[0].clientY; tx = e.touches[0].clientX;
+  }, { passive: true });
+  stage.addEventListener('touchend', function(e){
+    if (document.getElementById('modal').classList.contains('on')) return;
+    var dy = e.changedTouches[0].clientY - ty;
+    var dx = e.changedTouches[0].clientX - tx;
+    if (Math.abs(dy) < 70 || Math.abs(dx) > Math.abs(dy) * 1.2) return;
+    if (cur >= 3 && cur < 8 && dy < 0) go(cur + 1);
+    else if (cur > 3 && cur <= 8 && dy > 0) go(cur - 1);
+  }, { passive: true });
+
+  // 逐页预览：index.html?p=5&route=1&pop=ruijin
+  (function(){
+    var q = new URLSearchParams(location.search);
+    var n = parseInt(q.get('p') || '1', 10);
+    if (n > 1) { document.getElementById('p1').classList.remove('active'); document.getElementById('p' + n).classList.add('active'); cur = n; }
+    if (q.get('pop')) openPop(q.get('pop'));
+    if (q.get('route') === '1') { if (cur === 3) showRoute('ruijin'); if (cur === 5) showRoute('chishui'); }
+
+    // 首屏之后预加载其余页面，避免翻页时白屏
+    window.addEventListener('load', function(){
+      ['bg_menu','bg_ruijin','bg_zunyi','bg_chishui','bg_luding','bg_snow','bg_join'].forEach(function(n){
+        var im = new Image(); im.src = 'assets/' + n + '.jpg';
+      });
+    });
+  })();
+</script>
+</body>
+</html>
