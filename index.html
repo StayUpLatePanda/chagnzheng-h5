@@ -104,11 +104,32 @@
   .node{cursor:pointer;transition:filter .2s ease,transform .2s ease}
   .node:active{filter:brightness(1.1);transform:scale(.98)}
 
-  /* 会师页落款（印章样式见下方「会师落款印」） */
-  /* 落款两行总高 57px，底边须留在 1334px 画布内，避免被 overflow:hidden 裁掉 */
-  #joinFoot{position:absolute;left:0;top:1260px;width:750px;text-align:center;pointer-events:none}
-  #joinFoot .l1{font-size:26px;line-height:30px;letter-spacing:5px;color:#F3E2C0;opacity:.92}
-  #joinFoot .l2{margin-top:3px;font-family:"KaiTi","STKaiti",serif;font-size:19px;line-height:24px;letter-spacing:3px;color:#E7CFA6;opacity:.78}
+  /* ===== 尾声页 ===== */
+  .endbg{position:absolute;inset:0;background:radial-gradient(120% 62% at 50% 8%,#9E2117 0%,#7A1712 42%,#4B0E0B 100%)}
+  .endbg::before{content:"";position:absolute;inset:0;opacity:.5;
+    background:radial-gradient(60% 34% at 50% 0%,rgba(255,206,130,.32),rgba(255,206,130,0) 70%)}
+  .endbg::after{content:"";position:absolute;left:0;right:0;bottom:0;height:420px;
+    background:linear-gradient(180deg,rgba(24,8,5,0) 0%,rgba(24,8,5,.55) 100%)}
+  .endwrap{position:absolute;inset:0;z-index:2;display:flex;flex-direction:column;align-items:center;justify-content:center;
+    padding:60px 58px 46px;text-align:center;color:#F8ECD2}
+  .endKicker{font-family:"KaiTi","STKaiti",serif;font-size:25px;letter-spacing:10px;text-indent:10px;color:#F3D6A2;opacity:.9}
+  .endTitle{margin-top:20px;font-family:"Songti SC","SimSun",serif;font-size:64px;font-weight:700;letter-spacing:8px;text-indent:8px;
+    color:#FFF3D8;text-shadow:0 4px 18px rgba(20,4,2,.55)}
+  .endSub{margin-top:14px;font-family:"KaiTi","STKaiti",serif;font-size:23px;letter-spacing:3px;color:rgba(248,236,210,.8)}
+  .endRule{width:150px;height:2px;margin:32px 0 26px;background:linear-gradient(90deg,rgba(255,226,176,0),#F3D6A2,rgba(255,226,176,0))}
+  .endDesc{max-width:600px;font-family:"KaiTi","STKaiti",serif;font-size:24px;line-height:1.85;letter-spacing:1px;color:rgba(248,236,210,.86)}
+  .endStats{display:flex;justify-content:center;gap:12px;width:100%;margin-top:34px}
+  .endStat{flex:1;min-width:0;padding:14px 4px 12px;border-radius:12px;background:rgba(30,10,6,.34);border:1px solid rgba(248,222,172,.28)}
+  .endStat b{display:block;font-family:"Songti SC","SimSun",serif;font-size:27px;font-weight:700;letter-spacing:1px;color:#FFE2B0;white-space:nowrap}
+  .endStat span{display:block;margin-top:4px;font-family:"KaiTi","STKaiti",serif;font-size:17px;letter-spacing:2px;color:rgba(248,236,210,.68)}
+  .endQuote{margin-top:38px;font-family:"KaiTi","STKaiti",serif;font-size:27px;letter-spacing:2px;color:#FFE7BE}
+  .endCredo{margin-top:20px;font-family:"KaiTi","STKaiti",serif;font-size:23px;line-height:1.75;letter-spacing:1.5px;color:rgba(248,236,210,.82)}
+  .endStart{position:relative;width:400px;margin-top:46px}
+  .endBtn{margin-top:16px;padding:9px 44px;border-radius:999px;border:1.5px solid rgba(248,222,172,.55);
+    background:rgba(30,10,6,.3);color:#F8ECD2;font-family:"KaiTi","STKaiti",serif;font-size:24px;letter-spacing:4px;text-indent:4px;
+    cursor:pointer;transition:transform .18s ease,background .2s ease}
+  .endBtn:active{transform:scale(.96);background:rgba(30,10,6,.55)}
+  .endHint{margin-top:18px;font-family:"KaiTi","STKaiti",serif;font-size:18px;letter-spacing:1px;color:rgba(248,236,210,.55)}
 
   /* ===== v2 移动端优化：氛围层 / 交互提示 / 音乐开关 / 路线层显示修复 / 窄排版 ===== */
   html,body{background:#170d0a;overscroll-behavior:none}
@@ -198,23 +219,28 @@
   #chain.grab{cursor:grab}
   #chain.dragging{animation:none!important}
 
-  /* 会师落款印：米色落款笺 + 朱红印章 */
-  #seal{position:absolute;left:44px;top:978px;width:172px;height:172px;padding:0;border:0;cursor:pointer;
-    pointer-events:auto;z-index:3;border-radius:10px;display:flex;align-items:center;justify-content:center;
+  /* 会师落款印：居中落款笺，未盖时仅留极淡印影，盖上后朱红清晰 */
+  #seal{position:absolute;left:289px;top:998px;width:172px;height:172px;padding:0;border:0;cursor:pointer;
+    pointer-events:auto;z-index:3;border-radius:10px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;
     background:linear-gradient(160deg,#F9F0DC,#ECD9B8);
     box-shadow:0 8px 22px rgba(50,12,6,.42),inset 0 0 0 1px rgba(155,27,22,.26),inset 0 0 26px rgba(150,96,40,.2);
     -webkit-appearance:none;appearance:none;-webkit-tap-highlight-color:transparent;outline:none;
     animation:sealBreath 2.4s ease-in-out infinite}
-  #seal::before{content:"";position:absolute;inset:7px;border:1px solid rgba(155,27,22,.36);border-radius:6px;pointer-events:none}
-  #seal img{width:128px;height:128px;display:block;pointer-events:none;user-select:none;-webkit-user-drag:none;
-    opacity:.5;transform:rotate(-7deg) scale(1.08);mix-blend-mode:multiply;
-    transition:opacity .3s ease,transform .45s cubic-bezier(.2,1.5,.4,1)}
-  #seal.tap img{opacity:.95;transform:rotate(-7deg) scale(1)}
+  #seal::before{content:"";position:absolute;inset:7px;border:1.5px dashed rgba(155,27,22,.42);border-radius:6px;pointer-events:none;transition:border-color .3s ease}
+  #seal img{width:104px;height:104px;display:block;pointer-events:none;user-select:none;-webkit-user-drag:none;
+    opacity:.12;filter:grayscale(.8) contrast(.85);transform:rotate(-7deg) scale(1.1);mix-blend-mode:multiply;
+    transition:opacity .3s ease,filter .3s ease,transform .45s cubic-bezier(.2,1.5,.4,1)}
+  #seal .sealTxt{font-family:"KaiTi","STKaiti",serif;font-size:20px;line-height:22px;letter-spacing:3px;color:#8C1611;opacity:.82;pointer-events:none;text-indent:3px}
   #seal.stamped{animation:none}
-  #seal.stamped img{animation:stampIn .55s cubic-bezier(.2,1.6,.35,1);opacity:.96;transform:rotate(-7deg) scale(1)}
+  #seal.stamped::before{border-style:solid;border-color:rgba(155,27,22,.55)}
+  #seal.stamped img{animation:stampIn .55s cubic-bezier(.2,1.6,.35,1);opacity:1;filter:none;transform:rotate(-7deg) scale(1)}
+  #seal.stamped .sealTxt{color:#9B1B16;opacity:1;letter-spacing:4px}
+  #seal.stamped::after{content:"";position:absolute;left:50%;top:50%;width:150px;height:150px;margin:-75px 0 0 -75px;
+    border-radius:50%;border:4px solid rgba(176,35,28,.72);pointer-events:none;animation:sealBurst .7s ease-out both}
+  @keyframes sealBurst{0%{transform:scale(.55);opacity:.9}100%{transform:scale(1.5);opacity:0}}
   @keyframes sealBreath{0%,100%{transform:rotate(-4deg) scale(1)}
     50%{transform:rotate(-4deg) scale(1.035);box-shadow:0 10px 26px rgba(50,12,6,.46),0 0 22px 4px rgba(255,226,170,.55),inset 0 0 0 1px rgba(155,27,22,.26),inset 0 0 26px rgba(150,96,40,.2)}}
-  @keyframes stampIn{0%{transform:rotate(-18deg) scale(1.85);opacity:0}55%{transform:rotate(-5deg) scale(.9);opacity:1}100%{transform:rotate(-7deg) scale(1);opacity:.96}}
+  @keyframes stampIn{0%{transform:rotate(-18deg) scale(1.85);opacity:0}55%{transform:rotate(-5deg) scale(.9);opacity:1}100%{transform:rotate(-7deg) scale(1);opacity:1}}
   #p8.sealed #stage{animation:none}
 
   /* 油灯定位高亮圈 */
@@ -381,7 +407,6 @@
   #tipLamp{left:400px;top:1122px;width:330px}
   #tipChain{left:0;top:562px;width:750px}
   #tipFrost{left:0;top:768px;width:750px}
-  #tipSeal{left:205px;top:1048px;width:400px}
   .hintbar .hint{font-size:18px;padding:4px 16px;letter-spacing:1.5px}
 
   @media (prefers-reduced-motion:reduce){
@@ -419,7 +444,7 @@
     <img class="el node" data-src="assets/node_5.webp" style="left:125px;top:830px;width:500px" onclick="go(7)" alt="翻越雪山草地" decoding="async">
     <img class="el node" data-src="assets/node_6.webp" style="left:125px;top:980px;width:500px" onclick="go(8)" alt="胜利会师" decoding="async">
     <img class="el" data-src="assets/btn_top.webp" style="left:265px;top:1226px;width:220px;height:72px" onclick="go(1)" alt="回到封面" decoding="async">
-    <div class="hintbar" style="top:1114px"><span class="hint">轻触站点进入 · 右滑回封面</span></div>
+    <div class="hintbar" style="top:1114px"><span class="hint">轻触站点进入 · 上下滑动切换</span></div>
     <button id="btnAtlas" type="button">进入 3D 立体沙盘 ▸</button>
   </section>
 
@@ -434,7 +459,7 @@
     <img class="el" data-src="assets/btn_route.webp" style="left:201px;top:996px;width:348px" onclick="showRoute('ruijin')" alt="查看路线" decoding="async">
     <img class="el" data-src="assets/btn_next.webp" style="left:245px;top:1188px;width:260px" onclick="go(4)" alt="下一节点" decoding="async">
     <div class="tip" id="tipRipP3"><span class="hint">拖动水面 · 泛起涟漪</span></div>
-    <div class="hintbar" id="navP3" style="top:1290px"><span class="hint">左右滑动切换节点</span></div>
+    <div class="hintbar" id="navP3" style="top:1290px"><span class="hint">上下滑动切换节点</span></div>
   </section>
 
   <!-- 4 遵义会议 -->
@@ -451,7 +476,7 @@
     <img class="el" data-src="assets/btn_prev.webp" style="left:55px;top:1188px;width:260px" onclick="go(3)" alt="上一节点" decoding="async">
     <img class="el" data-src="assets/btn_next.webp" style="left:435px;top:1188px;width:260px" onclick="go(5)" alt="下一节点" decoding="async">
     <div class="tip" id="tipLamp"><span class="hint">轻触油灯 · 点亮 / 熄灭</span></div>
-    <div class="hintbar" id="navP4" style="top:1290px"><span class="hint">左右滑动切换节点</span></div>
+    <div class="hintbar" id="navP4" style="top:1290px"><span class="hint">上下滑动切换节点</span></div>
   </section>
 
   <!-- 5 四渡赤水 -->
@@ -466,7 +491,7 @@
     <img class="el" data-src="assets/btn_prev.webp" style="left:55px;top:1188px;width:260px" onclick="go(4)" alt="上一节点" decoding="async">
     <img class="el" data-src="assets/btn_next.webp" style="left:435px;top:1188px;width:260px" onclick="go(6)" alt="下一节点" decoding="async">
     <div class="tip" id="tipRipP5"><span class="hint">拖动水面 · 泛起涟漪</span></div>
-    <div class="hintbar" id="navP5" style="top:1290px"><span class="hint">左右滑动切换节点</span></div>
+    <div class="hintbar" id="navP5" style="top:1290px"><span class="hint">上下滑动切换节点</span></div>
   </section>
 
   <!-- 6 飞夺泸定桥 -->
@@ -479,7 +504,7 @@
     <img class="el" data-src="assets/btn_prev.webp" style="left:55px;top:1188px;width:260px" onclick="go(5)" alt="上一节点" decoding="async">
     <img class="el" data-src="assets/btn_next.webp" style="left:435px;top:1188px;width:260px" onclick="go(7)" alt="下一节点" decoding="async">
     <div class="tip" id="tipChain"><span class="hint">按住铁索 · 左右拖动</span></div>
-    <div class="hintbar" id="navP6" style="top:1290px"><span class="hint">左右滑动切换节点</span></div>
+    <div class="hintbar" id="navP6" style="top:1290px"><span class="hint">上下滑动切换节点</span></div>
   </section>
 
   <!-- 7 翻越雪山草地 -->
@@ -492,7 +517,7 @@
     <img class="el" data-src="assets/btn_prev.webp" style="left:55px;top:1188px;width:260px" onclick="go(6)" alt="上一节点" decoding="async">
     <img class="el" data-src="assets/btn_next.webp" style="left:435px;top:1188px;width:260px" onclick="go(8)" alt="下一节点" decoding="async">
     <div class="tip" id="tipFrost"><span class="hint">拖动擦去风雪</span></div>
-    <div class="hintbar" id="navP7" style="top:1290px"><span class="hint">擦净风雪后 · 左右滑动切换</span></div>
+    <div class="hintbar" id="navP7" style="top:1290px"><span class="hint">擦净风雪后 · 上下滑动切换</span></div>
   </section>
 
   <!-- 8 胜利会师 -->
@@ -501,12 +526,37 @@
     <div class="fx"><i class="f1"></i><i class="f2"></i></div>
     <button type="button" id="seal" aria-label="轻触盖上印章">
       <img data-src="assets/deco_seal.webp" alt="" decoding="async" draggable="false">
+      <span class="sealTxt" id="sealTxt">轻触盖印</span>
     </button>
-    <div id="joinFoot"><div class="l1">二万五千里 · 胜利会师</div><div class="l2">红军不怕远征难 · 万水千山只等闲</div></div>
     <div class="hot" onclick="go(2)"></div>
-    <img class="el" data-src="assets/btn_expand.webp" style="left:170px;top:896px;width:348px" onclick="openPop('join')" alt="展开总结" decoding="async">
-    <img class="el" data-src="assets/btn_prev.webp" style="left:245px;top:1160px;width:260px" onclick="go(7)" alt="上一节点" decoding="async">
-    <div class="tip" id="tipSeal"><span class="hint">轻触印章盖印 · 左右滑动切换</span></div>
+    <img class="el" data-src="assets/btn_expand.webp" style="left:201px;top:896px;width:348px" onclick="openPop('join')" alt="展开总结" decoding="async">
+    <img class="el" data-src="assets/btn_prev.webp" style="left:55px;top:1188px;width:260px" onclick="go(7)" alt="上一节点" decoding="async">
+    <img class="el" data-src="assets/btn_next.webp" style="left:435px;top:1188px;width:260px" onclick="go(9)" alt="进入尾声" decoding="async">
+    <div class="hintbar" id="navP8" style="top:1290px"><span class="hint">上下滑动切换 · 上滑进入尾声</span></div>
+  </section>
+
+  <!-- 9 尾声 -->
+  <section class="page" id="p9" data-mood="warm">
+    <div class="endbg"></div>
+    <div class="fx"><i class="f1"></i><i class="f2"></i></div>
+    <div class="endwrap">
+      <div class="endKicker">尾 声</div>
+      <div class="endTitle">走完二万五千里</div>
+      <div class="endSub">从瑞金到会宁 · 九十载回响</div>
+      <div class="endRule"></div>
+      <p class="endDesc">两年间，红军纵横十余省，翻越十八座大山，渡过二十四条大河，用双脚丈量出二万五千里征程。</p>
+      <div class="endStats">
+        <div class="endStat"><b>二万五千里</b><span>总行程</span></div>
+        <div class="endStat"><b>18</b><span>座大山</span></div>
+        <div class="endStat"><b>24</b><span>条大河</span></div>
+        <div class="endStat"><b>10余省</b><span>纵横跨越</span></div>
+      </div>
+      <div class="endQuote">“红军不怕远征难，万水千山只等闲。”</div>
+      <p class="endCredo">每一代人有每一代人的长征路，<br>走好我们这一代人的长征路。</p>
+      <img class="el endStart" data-src="assets/btn_start.webp" onclick="go(1)" alt="重新出发" decoding="async">
+      <button class="endBtn" type="button" onclick="go(2)">返回目录</button>
+      <div class="endHint">上下滑动可回看，轻触按钮重新出发</div>
+    </div>
   </section>
 
   <!-- 3D 长征立体沙盘：可旋转 / 缩放 / 进度回放 -->
@@ -641,27 +691,11 @@
   document.getElementById('closeBtn').addEventListener('click', closePop);
 
   document.addEventListener('keydown', function(e){
-    if (e.key === 'ArrowRight' && cur < 8) go(cur + 1);
-    if (e.key === 'ArrowLeft' && cur > 1) go(cur - 1);
-    if (e.key === 'Escape') closePop();
+    if (e.key === 'Escape') { closePop(); return; }
+    if (document.getElementById('modal').classList.contains('on') || document.getElementById('atlas').classList.contains('on')) return;
+    if ((e.key === 'ArrowDown' || e.key === 'ArrowRight') && cur < 9) go(cur + 1);
+    if ((e.key === 'ArrowUp' || e.key === 'ArrowLeft') && cur > 1) go(cur - 1);
   });
-
-  // 详情页上滑 / 下滑切换节点
-  var ty = 0, tx = 0;
-  stage.addEventListener('touchstart', function(e){
-    ty = e.touches[0].clientY; tx = e.touches[0].clientX;
-    var atlasEl = document.getElementById('atlas');
-    window.__grab = !!(e.target.closest && e.target.closest('.grab')) || (!!atlasEl && document.getElementById('atlas').classList.contains('on'));
-  }, { passive: true });
-  stage.addEventListener('touchend', function(e){
-    if (window.__grab) { window.__grab = false; return; }
-    if (document.getElementById('modal').classList.contains('on')) return;
-    var dy = e.changedTouches[0].clientY - ty;
-    var dx = e.changedTouches[0].clientX - tx;
-    if (Math.abs(dy) < 70 || Math.abs(dx) > Math.abs(dy) * 1.2) return;
-    if (cur >= 3 && cur < 8 && dy < 0) go(cur + 1);
-    else if (cur > 3 && cur <= 8 && dy > 0) go(cur - 1);
-  }, { passive: true });
 
   // 逐页预览：index.html?p=5&route=1&pop=ruijin
   (function(){
@@ -672,7 +706,7 @@
 
     // 首屏加载完成后，空闲时依次预加载其余页面，避免翻页时白屏
     window.addEventListener('load', function(){
-      var rest = [3, 4, 5, 6, 7, 8], i = 0;
+      var rest = [3, 4, 5, 6, 7, 8, 9], i = 0;
       var idle = window.requestIdleCallback || function(fn){ return setTimeout(fn, 120); };
       (function next(){
         if (i >= rest.length) return;
@@ -706,7 +740,7 @@
   }
 
 
-  /* ---------- 2. 手势：封面上滑 / 目录右滑 / 节点页左右滑 ---------- */
+  /* ---------- 2. 手势：全页统一为上下滑动翻页，水平拖动留给页面内的互动 ---------- */
   var g = { active: false, x: 0, y: 0 };
   stage.addEventListener('touchstart', function(e){
     if (e.touches.length !== 1 || $('modal').classList.contains('on') || $('atlas').classList.contains('on') || (e.target.closest && e.target.closest('.grab'))) {
@@ -715,7 +749,7 @@
     g.active = true; g.x = e.touches[0].clientX; g.y = e.touches[0].clientY;
   }, { passive: true });
   stage.addEventListener('touchmove', function(e){
-    // 阻止手机浏览器把横向 / 纵向滑动识别成“后退 / 下拉刷新”手势
+    // 阻止手机浏览器把滑动识别成“后退 / 下拉刷新”手势
     if (!g.active || e.touches.length !== 1) return;
     if (e.cancelable) e.preventDefault();
   }, { passive: false });
@@ -727,25 +761,16 @@
     var dy = e.changedTouches[0].clientY - g.y;
     handleSwipe(dx, dy);
   }, { passive: true });
+  stage.addEventListener('touchcancel', function(){ g.active = false; }, { passive: true });
 
   function handleSwipe(dx, dy){
     if ($('atlas').classList.contains('on')) return;
     var adx = Math.abs(dx), ady = Math.abs(dy);
-    if (Math.max(adx, ady) < 56) return;
-    if (adx > ady * 1.15) {
-      // 水平滑动
-      if (dx < 0) {                       // 左滑 → 下一站/进入
-        if (cur === 1) go(2);
-        else if (cur >= 3 && cur < 8) { go(cur + 1); hideNavHints(); }
-      } else {                            // 右滑 → 上一站/回封面
-        if (cur === 2) go(1);
-        else if (cur === 3) go(2);
-        else if (cur > 3) { go(cur - 1); hideNavHints(); }
-      }
-    } else {
-      // 垂直滑动（节点页由原有逻辑处理，这里补封面与目录）
-      if (cur === 1 && dy < 0) go(2);
-      else if (cur === 2 && dy < 0) go(3);
+    if (ady < 64 || adx > ady * 0.75) return;   // 只认垂直方向的滑动
+    if (dy < 0) {                                // 上滑 → 下一站
+      if (cur < 9) { go(cur + 1); hideNavHints(); }
+    } else {                                     // 下滑 → 上一站
+      if (cur > 1) { go(cur - 1); hideNavHints(); }
     }
   }
 
@@ -1002,14 +1027,24 @@
 
   /* ---------- 9. 会师：轻触印章盖印 ---------- */
   (function(){
-    var seal = $('seal');
+    var seal = $('seal'), sealTxt = $('sealTxt');
+    var sx = 0, sy = 0, moved = false;
+    seal.addEventListener('touchstart', function(e){
+      if (e.touches.length !== 1) return;
+      sx = e.touches[0].clientX; sy = e.touches[0].clientY; moved = false;
+    }, { passive: true });
+    seal.addEventListener('touchmove', function(e){
+      var t = e.touches[0]; if (!t) return;
+      if (Math.abs(t.clientX - sx) > 14 || Math.abs(t.clientY - sy) > 14) moved = true;
+    }, { passive: true });
     seal.addEventListener('click', function(){
-      seal.classList.add('tap');
+      if (moved) { moved = false; return; }   // 滑动带起的误触不盖章
       seal.classList.remove('stamped');
       void seal.offsetWidth;
       seal.classList.add('stamped');
+      seal.setAttribute('aria-label', '已盖上印章');
+      if (sealTxt) sealTxt.textContent = '已盖印';
       $('p8').classList.add('sealed');
-      hideHint($('tipSeal'));
       if (navigator.vibrate) { try { navigator.vibrate(18); } catch (e) {} }
     });
   })();
