@@ -6,6 +6,7 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="format-detection" content="telephone=no">
 <title>足迹长征 · 90载长征路交互长图</title>
+<meta name="theme-color" content="#241512">
 <meta name="description" content="沿着六处关键节点走一遍二万五千里：瑞金出发、遵义会议、四渡赤水、飞夺泸定桥、翻越雪山草地、胜利会师。">
 <meta property="og:title" content="足迹长征 · 90载长征路交互长图">
 <meta property="og:description" content="沿着六处关键节点走一遍二万五千里。">
@@ -109,22 +110,288 @@
   #joinFoot{position:absolute;left:0;top:1260px;width:750px;text-align:center;pointer-events:none}
   #joinFoot .l1{font-size:26px;line-height:30px;letter-spacing:5px;color:#F3E2C0;opacity:.92}
   #joinFoot .l2{margin-top:3px;font-family:"KaiTi","STKaiti",serif;font-size:19px;line-height:24px;letter-spacing:3px;color:#E7CFA6;opacity:.78}
+
+  /* ===== v2 移动端优化：氛围层 / 交互提示 / 音乐开关 / 路线层显示修复 / 窄排版 ===== */
+  html,body{background:#170d0a;overscroll-behavior:none}
+  html{touch-action:manipulation}
+  .page{visibility:hidden;transition:opacity .42s ease,transform .42s ease,visibility 0s .42s}
+  .page.active{visibility:visible;transition:opacity .42s ease,transform .42s ease,visibility 0s 0s}
+  .bg{left:0;top:0}
+
+  /* 氛围层：雾光 + 暗角 + 纸纹 */
+  .fx{position:absolute;inset:0;pointer-events:none;overflow:hidden;z-index:1;
+    background:linear-gradient(180deg,rgba(18,9,5,.30) 0%,rgba(18,9,5,0) 26%,rgba(18,9,5,0) 64%,rgba(18,9,5,.42) 100%)}
+  .fx::before{content:"";position:absolute;inset:0;
+    background:radial-gradient(122% 88% at 50% 44%,rgba(0,0,0,0) 44%,rgba(10,5,2,.56) 100%)}
+  .fx::after{content:"";position:absolute;inset:0;opacity:.055;mix-blend-mode:overlay;
+    background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='2' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='160' height='160' filter='url(%23n)'/%3E%3C/svg%3E")}
+  .fx .f1,.fx .f2{position:absolute;display:block;border-radius:50%;filter:blur(38px);pointer-events:none}
+  .fx .f1{left:-180px;top:110px;width:720px;height:520px;
+    background:radial-gradient(closest-side,rgba(255,196,130,.22),rgba(255,196,130,0));animation:driftA 26s ease-in-out infinite alternate}
+  .fx .f2{right:-200px;top:500px;width:760px;height:560px;
+    background:radial-gradient(closest-side,rgba(255,150,84,.17),rgba(255,150,84,0));animation:driftB 34s ease-in-out infinite alternate}
+  .page[data-mood="cool"] .fx .f1{background:radial-gradient(closest-side,rgba(150,180,235,.22),rgba(150,180,235,0))}
+  .page[data-mood="cool"] .fx .f2{background:radial-gradient(closest-side,rgba(110,136,190,.17),rgba(110,136,190,0))}
+  .page[data-mood="cool"] .fx{background:linear-gradient(180deg,rgba(8,12,26,.34) 0%,rgba(8,12,26,0) 28%,rgba(8,12,26,0) 62%,rgba(6,8,18,.48) 100%)}
+  @keyframes driftA{0%{transform:translate(-40px,-10px) scale(1)}100%{transform:translate(90px,50px) scale(1.12)}}
+  @keyframes driftB{0%{transform:translate(30px,20px) scale(1.05)}100%{transform:translate(-100px,-40px) scale(.95)}}
+
+  /* 全屏氛围粒子 */
+  #dust{position:absolute;left:0;top:0;width:750px;height:1334px;pointer-events:none;z-index:50;display:block}
+
+  /* 小字操作提示 */
+  .hintbar{position:absolute;left:0;width:750px;text-align:center;pointer-events:none;z-index:4}
+  .tip{position:absolute;pointer-events:none;z-index:4;text-align:center}
+  .hint{display:inline-flex;align-items:center;justify-content:center;gap:8px;font-family:"KaiTi","STKaiti",serif;
+    font-size:20px;line-height:1.3;letter-spacing:2px;color:#FBEFD6;background:rgba(38,20,12,.52);
+    border:1px solid rgba(248,236,210,.34);border-radius:999px;padding:6px 20px;-webkit-backdrop-filter:blur(3px);
+    backdrop-filter:blur(3px);animation:hintPulse 2.6s ease-in-out infinite}
+  .hint.off{display:none}
+  @keyframes hintPulse{0%,100%{opacity:.72;transform:translateY(0)}50%{opacity:1;transform:translateY(-3px)}}
+
+  /* 背景音乐开关 */
+  #musicBtn{position:absolute;right:20px;top:20px;width:78px;height:78px;border-radius:50%;padding:0;
+    border:1.5px solid rgba(248,236,210,.55);background:rgba(40,18,10,.52);color:#F8ECD2;z-index:96;
+    display:flex;align-items:center;justify-content:center;cursor:pointer;-webkit-backdrop-filter:blur(4px);backdrop-filter:blur(4px);
+    transition:transform .18s ease}
+  #musicBtn:active{transform:scale(.92)}
+  #musicBtn .note{font-size:38px;line-height:1;opacity:.78;font-family:"KaiTi","STKaiti",serif}
+  #musicBtn .bars{display:none;align-items:flex-end;gap:5px;height:30px}
+  #musicBtn .bars i{display:block;width:5px;height:30%;background:#F8ECD2;border-radius:2px;animation:eq .9s ease-in-out infinite}
+  #musicBtn .bars i:nth-child(2){animation-delay:.18s}
+  #musicBtn .bars i:nth-child(3){animation-delay:.36s}
+  #musicBtn.playing .note{display:none}
+  #musicBtn.playing .bars{display:flex}
+  #musicBtn::after{content:"";position:absolute;left:19px;top:37px;width:40px;height:3px;background:#F8ECD2;border-radius:2px;
+    transform:rotate(-42deg);opacity:0;transition:opacity .2s ease;pointer-events:none}
+  #musicBtn.off::after{opacity:.9}
+  @keyframes eq{0%,100%{height:25%}50%{height:95%}}
+  #musicTip{position:absolute;right:20px;top:108px;z-index:96;font-family:"KaiTi","STKaiti",serif;font-size:19px;
+    letter-spacing:1px;color:#FBEFD6;background:rgba(40,18,10,.6);border:1px solid rgba(248,236,210,.32);
+    border-radius:999px;padding:6px 18px;pointer-events:none;transition:opacity .4s ease;animation:hintPulse 2.6s ease-in-out infinite}
+  #musicTip.hide{opacity:0;animation:none}
+
+  /* 可拖动交互层 */
+  .grab{pointer-events:auto!important;touch-action:none}
+  .ripple{position:absolute;left:0;top:540px;width:750px;height:300px;display:block}
+  .frost{position:absolute;left:0;top:0;width:750px;height:1334px;display:block;transition:opacity .9s ease}
+  .frost.done{opacity:0}
+  .frost.gone{pointer-events:none!important}
+
+  /* 封面红旗 */
+  #flag{cursor:pointer;pointer-events:auto}
+  #p1.flag-on #flag{filter:drop-shadow(0 0 18px rgba(255,178,86,.55))}
+  #flag.wave{animation:flagWave .95s ease-in-out}
+  @keyframes flagWave{0%{transform:rotate(-1.2deg) scale(1)}25%{transform:rotate(3.4deg) scale(1.05)}50%{transform:rotate(-2.6deg) scale(1.02)}
+    75%{transform:rotate(2.2deg) scale(1.04)}100%{transform:rotate(-1.2deg) scale(1)}}
+
+  /* 遵义油灯 */
+  #lampHit{position:absolute;left:550px;top:876px;width:184px;height:256px;z-index:3;cursor:pointer}
+  #lampHit img{pointer-events:none}
+  #glow,#lamp{transition:opacity .5s ease,filter .5s ease}
+  #p4.lamp-off #glow{opacity:.05!important;animation:none}
+  #p4.lamp-off #lamp{filter:brightness(.4) saturate(.55);animation:none}
+  #p4.lamp-off .fx .f1{opacity:.25}
+
+  /* 泸定铁索 */
+  #chain.grab{cursor:grab}
+  #chain.dragging{animation:none!important}
+
+  /* 会师印章 */
+  #seal{cursor:pointer;pointer-events:auto;opacity:.26;transform:rotate(-16deg) scale(1.18);filter:grayscale(.25);
+    transition:opacity .3s ease,filter .3s ease,transform .5s cubic-bezier(.2,1.6,.4,1)}
+  #seal.tap{opacity:.95;filter:drop-shadow(0 0 10px rgba(255,236,190,.8));transform:rotate(-7deg) scale(1)}
+  #seal.stamped{animation:stampIn .6s cubic-bezier(.2,1.5,.35,1)}
+  @keyframes stampIn{0%{transform:scale(1.8) rotate(-20deg);opacity:0}60%{transform:scale(.93) rotate(-6deg);opacity:1}100%{transform:scale(1) rotate(-7deg);opacity:.95}}
+  #p8.sealed #stage{animation:none}
+
+  /* 路线图：可显示 / 可关闭 */
+  .rmap{display:block;opacity:0;visibility:hidden;pointer-events:none;transition:opacity .32s ease,visibility 0s .32s}
+  .rmap.on{opacity:1;visibility:visible;pointer-events:auto;transition:opacity .32s ease,visibility 0s 0s}
+  .rback{fill:rgba(20,10,6,.56)}
+  .rbackhint{fill:#8C1611;opacity:.85;font-family:"KaiTi","STKaiti",serif;font-size:14px;letter-spacing:.6px}
+
+  /* 弹窗：收窄正文列宽，手机上每行约 15～16 字 */
+  #card{width:600px}
+  #cardBody{padding:0 38px}
+  #cardRule{left:24px;top:104px;bottom:104px;width:3px}
+  #kicker{margin:30px 0 10px;font-size:22px;text-align:center}
+  #cardTxt{max-width:452px;margin:0 auto;font-size:28px;line-height:1.92;letter-spacing:.5px;text-align:justify;
+    word-break:normal;line-break:normal;overflow-wrap:break-word}
+  #note{max-width:452px;margin:18px auto 0;font-size:18px;line-height:1.5;text-align:center}
+  #cardHint{max-width:452px;margin:10px auto 24px;font-family:"KaiTi","STKaiti",serif;font-size:17px;color:#8A6B44;opacity:.72;
+    text-align:center;letter-spacing:1px}
+  #closeBtn{width:84px}
+  #modal.on #card{touch-action:none}
+  #card.dragging{transition:none}
+
+  /* 目录页：全景沙盘入口 */
+  #btnAtlas{position:absolute;left:160px;top:1156px;width:430px;height:62px;z-index:4;cursor:pointer;
+    font-family:"Songti SC","SimSun",serif;font-size:25px;font-weight:700;letter-spacing:3px;color:#F8ECD2;
+    background:linear-gradient(#A3241C,#8C1913);border:1.5px solid rgba(248,236,210,.5);border-radius:999px;
+    box-shadow:0 8px 20px rgba(60,20,10,.28);transition:transform .18s ease,filter .2s ease}
+  #btnAtlas:active{transform:scale(.96);filter:brightness(1.08)}
+
+  /* ===== 详细路线图（瑞金 / 四渡赤水） ===== */
+  .rmap .rpanel{fill:#F7EEDC;fill-opacity:.985}
+  .rmap .rhead{fill:#9B1B16}
+  .rmap .rtitle{fill:#F8ECD2;font-family:"Songti SC","SimSun",serif;font-size:29px;font-weight:700;letter-spacing:2px}
+  .rmap .rsub{fill:#8C1611;font-family:"KaiTi","STKaiti",serif;font-size:14.5px;letter-spacing:.6px}
+  .rmap .rreplay{cursor:pointer;pointer-events:auto}
+  .rmap .rreplay rect{fill:rgba(248,236,210,.14);stroke:rgba(248,236,210,.62);stroke-width:1.2}
+  .rmap .rreplay text{fill:#F8ECD2;font-family:"KaiTi","STKaiti",serif;font-size:16px;font-weight:700;letter-spacing:1px}
+  .rmap .rreplay:active rect{fill:rgba(248,236,210,.3)}
+  .rmap .rclose{cursor:pointer;pointer-events:auto}
+  .rmap .rclose circle{fill:#7d120f;stroke:rgba(248,236,210,.55);stroke-width:1.2}
+  .rmap .rclose text{fill:#F8ECD2;font-family:"KaiTi","STKaiti",serif;font-size:24px;font-weight:700}
+  .rmap .rt-base{fill:none;stroke:#B9A27A;stroke-width:2;stroke-dasharray:2 7;stroke-opacity:.65;stroke-linecap:round}
+  .rmap .rt-seg .rt-shadow{fill:none;stroke:rgba(61,32,18,.26);stroke-width:6.2;stroke-linecap:round;stroke-linejoin:round;opacity:0;transition:opacity .2s ease}
+  .rmap .rt-seg .rt-lit{fill:none;stroke:#B0231C;stroke-width:3.9;stroke-linecap:round;stroke-linejoin:round}
+  .rmap .rt-seg.on .rt-shadow{opacity:1}
+  .rmap .rt-mk{opacity:0;transition:opacity .3s ease}
+  .rmap .rt-mk.on{opacity:1}
+  .rmap .rt-mk circle{fill:#FFF8E7;stroke:#B0231C;stroke-width:2.4}
+  .rmap .rt-mk text{fill:#8C1611;font-family:"Songti SC","SimSun",serif;font-size:13px;font-weight:700}
+  .rmap .rt-arrowmk circle{fill:#B0231C;stroke:#F7EEDC;stroke-width:2}
+  .rmap .rt-arrowmk path{fill:#F8ECD2}
+  .rmap .rt-ev{opacity:0;transition:opacity .3s ease;font-family:"KaiTi","STKaiti",serif;font-size:15.5px;font-weight:700;
+    paint-order:stroke;stroke:#F7EEDC;stroke-width:3.6;stroke-linejoin:round}
+  .rmap .rt-ev.on{opacity:1}
+  .rmap .rt-evn{fill:#3D3025}
+  .rmap .rt-evd{fill:#8C1611;font-size:12.5px;font-weight:700}
+  .rmap .rt-eva{fill:#8C1611;font-size:14px}
+  .rmap .rt-dot{transition:opacity .3s ease}
+  .rmap .rt-dot-halo{fill:rgba(255,120,60,.42);animation:rtPulse 1.2s ease-in-out infinite}
+  .rmap .rt-dot-core{fill:#FFF8E7;stroke:#B0231C;stroke-width:2.6}
+  @keyframes rtPulse{0%,100%{opacity:.9}50%{opacity:.35}}
+  .rmap .rt-row{cursor:pointer}
+  .rmap .rt-rowbg{fill:transparent;transition:fill .25s ease}
+  .rmap .rt-row.on .rt-rowbg{fill:rgba(155,27,22,.085)}
+  .rmap .rt-rowbar{fill:#B0231C;opacity:0;transition:opacity .25s ease}
+  .rmap .rt-row.on .rt-rowbar{opacity:1}
+  .rmap .rt-rownum{fill:#F7EEDC;stroke:#B0231C;stroke-width:1.8;transition:fill .25s ease}
+  .rmap .rt-rownumt{fill:#8C1611;font-family:"Songti SC","SimSun",serif;font-size:13px;font-weight:700;transition:fill .25s ease}
+  .rmap .rt-row.on .rt-rownum{fill:#B0231C}
+  .rmap .rt-row.on .rt-rownumt{fill:#FFF8E7}
+  .rmap .rt-rowt{fill:#3D3025;font-family:"Songti SC","SimSun",serif;font-size:19px;font-weight:700;letter-spacing:.5px}
+  .rmap .rt-row.on .rt-rowt{fill:#8C1611}
+  .rmap .rt-rowd{fill:#9B1B16;font-family:"Songti SC","SimSun",serif;font-size:14.5px;font-weight:700}
+  .rmap .rt-rowdesc{fill:#6B5740;font-family:"KaiTi","STKaiti",serif;font-size:15.5px}
+  .rmap .rt-statv{fill:#8C1611;font-family:"Songti SC","SimSun",serif;font-size:22px;font-weight:700}
+  .rmap .rt-statl{fill:#7A6446;font-family:"KaiTi","STKaiti",serif;font-size:13.5px}
+  .rmap .rt-note{fill:#8A6B44;font-family:"KaiTi","STKaiti",serif;font-size:12px;letter-spacing:.3px}
+
+  /* ===== 3D 长征立体沙盘 ===== */
+  #atlas{position:absolute;inset:0;z-index:80;opacity:0;visibility:hidden;transition:opacity .3s ease,visibility 0s .3s}
+  #atlas.on{opacity:1;visibility:visible;transition:opacity .3s ease,visibility 0s 0s}
+  .atlas-dim{position:absolute;inset:0;background:rgba(10,5,3,.75)}
+  .sb-wrap{position:absolute;inset:0;overflow:hidden;color:#F8ECD2;
+    background:radial-gradient(120% 78% at 50% 36%,#2b1910 0%,#180d08 56%,#0c0604 100%)}
+  .sb-top{position:absolute;left:0;top:0;width:750px;height:104px;z-index:6;pointer-events:none;
+    background:linear-gradient(180deg,rgba(16,8,5,.9) 0%,rgba(16,8,5,.45) 70%,rgba(16,8,5,0) 100%)}
+  .sb-t{position:absolute;left:30px;top:20px;font-family:"Songti SC","SimSun",serif;font-size:31px;font-weight:700;
+    letter-spacing:4px;color:#F8ECD2;text-shadow:0 2px 10px rgba(0,0,0,.5)}
+  .sb-sub{position:absolute;left:32px;top:63px;font-family:"KaiTi","STKaiti",serif;font-size:17px;letter-spacing:1.5px;color:rgba(248,236,210,.72)}
+  #stage.sb-open #musicBtn,#stage.sb-open #musicTip{display:none}
+  #atlasClose{position:absolute;right:24px;top:20px;width:58px;height:58px;border-radius:50%;cursor:pointer;pointer-events:auto;
+    border:1.5px solid rgba(248,236,210,.55);background:rgba(60,24,14,.55);color:#F8ECD2;font-family:"KaiTi","STKaiti",serif;
+    font-size:34px;line-height:1;display:flex;align-items:center;justify-content:center;padding:0;z-index:8}
+  #atlasClose:active{transform:scale(.92)}
+  .sb-chips{position:absolute;left:28px;top:104px;width:694px;display:flex;gap:11px;z-index:7}
+  .sb-chip{flex:0 0 auto;height:40px;padding:0 18px;border-radius:999px;border:1px solid rgba(248,236,210,.36);
+    background:rgba(34,18,11,.62);color:#F2E2C4;font-family:"KaiTi","STKaiti",serif;font-size:19.5px;letter-spacing:1px;
+    cursor:pointer;display:flex;align-items:center;gap:6px;transition:background .2s ease,color .2s ease,border-color .2s ease}
+  .sb-chip i{width:11px;height:11px;border-radius:50%;background:var(--c);box-shadow:0 0 8px var(--c);display:block}
+  .sb-chip:active{transform:scale(.96)}
+  .sb-chip.on{background:linear-gradient(#B0231C,#8C1913);border-color:rgba(248,236,210,.8);color:#FFF7E6;box-shadow:0 4px 14px rgba(160,30,20,.5)}
+  .sb-stage{position:absolute;left:0;top:158px;width:750px;height:794px;touch-action:none;cursor:grab;overflow:hidden}
+  .sb-stage:active{cursor:grabbing}
+  #sbCanvas{position:absolute;left:0;top:0;width:750px;height:794px;display:block;touch-action:none}
+  #sbLabels{position:absolute;inset:0;pointer-events:none;z-index:3}
+  .sb-lbl{position:absolute;display:none;pointer-events:auto;cursor:pointer;border:0;background:rgba(30,14,8,.66);color:#FFF4DE;
+    font-family:"KaiTi","STKaiti",serif;font-size:17px;font-weight:700;line-height:22px;letter-spacing:.5px;padding:1px 9px 1px 5px;
+    border-radius:999px;white-space:nowrap;box-shadow:0 2px 8px rgba(0,0,0,.35);-webkit-backdrop-filter:blur(2px);backdrop-filter:blur(2px)}
+  .sb-lbl i{display:inline-block;width:9px;height:9px;border-radius:50%;background:var(--c);box-shadow:0 0 7px var(--c);margin-right:5px;vertical-align:1px}
+  .sb-lbl.pending{opacity:.5;font-weight:400}
+  .sb-lbl.sel{background:#FFF4DE;color:#5c120c;border:1px solid #B0231C}
+  .sb-tools{position:absolute;right:20px;bottom:18px;z-index:6;display:flex;gap:9px}
+  .sb-tools button{height:38px;padding:0 15px;border-radius:999px;border:1px solid rgba(248,236,210,.34);background:rgba(26,14,8,.7);
+    color:#F2E2C4;font-family:"KaiTi","STKaiti",serif;font-size:16.5px;letter-spacing:.6px;cursor:pointer;white-space:nowrap}
+  .sb-tools button:active{transform:scale(.95)}
+  .sb-tools button.on{background:rgba(176,35,28,.85);border-color:rgba(248,236,210,.7);color:#fff}
+  .sb-legend{position:absolute;left:24px;bottom:20px;z-index:5;display:flex;flex-direction:column;gap:4px;pointer-events:none}
+  .sb-legend span{display:flex;align-items:center;gap:6px;font-family:"KaiTi","STKaiti",serif;font-size:14.5px;color:rgba(248,236,210,.82);text-shadow:0 1px 4px #000}
+  .sb-legend i{display:block;width:18px;height:4px;border-radius:2px;background:var(--c);box-shadow:0 0 6px var(--c)}
+  .sb-hint{position:absolute;left:50%;top:8px;transform:translateX(-50%);z-index:6;pointer-events:none;font-family:"KaiTi","STKaiti",serif;
+    font-size:16.5px;letter-spacing:1.2px;color:#FBEFD6;background:rgba(34,16,9,.66);border:1px solid rgba(248,236,210,.3);
+    border-radius:999px;padding:4px 18px;white-space:nowrap;transition:opacity .5s ease;animation:hintPulse 2.6s ease-in-out infinite}
+  .sb-hint.hide{opacity:0;animation:none}
+  .sb-info{position:absolute;left:26px;top:958px;width:698px;height:150px;z-index:6;overflow:hidden;
+    background:linear-gradient(180deg,rgba(36,19,11,.88),rgba(22,11,6,.92));border:1px solid rgba(248,236,210,.22);
+    border-radius:14px;padding:13px 22px 10px;box-shadow:0 8px 24px rgba(0,0,0,.35)}
+  .sb-date{display:inline-block;font-family:"Songti SC","SimSun",serif;font-size:15px;font-weight:700;letter-spacing:1.5px;
+    color:#FFE2B0;background:rgba(176,35,28,.8);border-radius:999px;padding:2px 12px;margin-bottom:6px;white-space:nowrap}
+  .sb-title{font-family:"Songti SC","SimSun",serif;font-size:24px;font-weight:700;letter-spacing:1.5px;color:#F8ECD2;
+    line-height:1.2;margin-bottom:5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .sb-desc{font-family:"KaiTi","STKaiti",serif;font-size:18.5px;line-height:1.42;color:rgba(248,236,210,.84);letter-spacing:.3px;
+    display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+  .sb-time{position:absolute;left:26px;top:1122px;width:698px;height:92px;z-index:6}
+  #sbPlay{position:absolute;left:0;top:10px;width:58px;height:58px;border-radius:50%;border:1.5px solid rgba(248,236,210,.55);
+    background:linear-gradient(#B0231C,#8C1913);color:#FFF6E4;font-size:22px;line-height:1;display:flex;align-items:center;
+    justify-content:center;cursor:pointer;padding:0;box-shadow:0 4px 14px rgba(120,20,10,.5);font-family:"Songti SC","SimSun",serif}
+  #sbPlay:active{transform:scale(.94)}
+  .sb-track{position:absolute;left:82px;top:34px;width:600px;height:10px;border-radius:5px;background:rgba(248,236,210,.18);cursor:pointer;touch-action:none}
+  #sbFill{position:absolute;left:0;top:0;height:100%;width:0;border-radius:5px;background:linear-gradient(90deg,#D8592E,#B0231C);pointer-events:none}
+  #sbThumb{position:absolute;top:-9px;left:0;width:28px;height:28px;margin-left:-14px;border-radius:50%;background:#FFF8E7;
+    border:3px solid #B0231C;box-shadow:0 2px 7px rgba(0,0,0,.5);box-sizing:border-box;pointer-events:none;z-index:2}
+  #sbTicks{position:absolute;inset:0;pointer-events:none;z-index:3}
+  .sb-ev{position:absolute;top:1px;width:8px;height:8px;margin-left:-4px;border-radius:50%;background:rgba(20,10,6,.55);box-sizing:border-box}
+  .sb-ev.on{background:#FFE2B0}
+  .sb-span{position:absolute;top:0;height:100%;border-radius:5px;background:rgba(255,226,176,.16);pointer-events:none;transition:left .25s ease,width .25s ease}
+  .sb-months{position:absolute;left:108px;top:1168px;width:600px;display:flex;justify-content:space-between;
+    font-family:"KaiTi","STKaiti",serif;font-size:15px;color:rgba(248,236,210,.62);pointer-events:none;z-index:6}
+  .sb-foot{position:absolute;left:0;top:1250px;width:750px;text-align:center;font-family:"KaiTi","STKaiti",serif;
+    font-size:15.5px;letter-spacing:1.2px;color:rgba(248,236,210,.52);pointer-events:none;z-index:6}
+  .sb-fallback{position:absolute;inset:0;display:none;align-items:center;justify-content:center;text-align:center;padding:60px;
+    font-family:"KaiTi","STKaiti",serif;font-size:24px;color:#F8ECD2;z-index:9}
+
+  /* 各交互点位的小字提示位置 */
+  #tipFlag{left:500px;top:664px;width:310px}
+  #tipRipP3,#tipRipP5{left:0;top:788px;width:750px}
+  #tipLamp{left:400px;top:1122px;width:330px}
+  #tipChain{left:0;top:562px;width:750px}
+  #tipFrost{left:0;top:768px;width:750px}
+  #tipSeal{left:205px;top:1048px;width:400px}
+  .hintbar .hint{font-size:18px;padding:4px 16px;letter-spacing:1.5px}
+
+  @media (prefers-reduced-motion:reduce){
+    .fx .f1,.fx .f2,.hint,#musicTip,#musicBtn .bars i{animation:none}
+    #flag,#glow,#lamp,#chain,#btnStart{animation:none}
+  }
 </style>
 </head>
 <body>
 <div id="stage">
+  <canvas id="dust" aria-hidden="true"></canvas>
+  <button id="musicBtn" type="button" aria-label="背景音乐开关" aria-pressed="false"><span class="note">♪</span><span class="bars"><i></i><i></i><i></i></span></button>
+  <div id="musicTip">轻触开启配乐</div>
+  <audio id="bgm" loop preload="none" src="assets/bgm.mp3"></audio>
 
   <!-- 1 封面 -->
-  <section class="page active" id="p1">
+  <section class="page active" id="p1" data-mood="warm">
     <img class="bg" src="assets/bg_cover.webp" alt="" fetchpriority="high">
-    <img class="el-static" id="flag" src="assets/deco_flag.webp" alt="">
+    <div class="fx"><i class="f1"></i><i class="f2"></i></div>
+    <img class="el-static" id="flag" src="assets/deco_flag.webp" alt="红旗">
     <img class="el-static" id="titleC" src="assets/title_cover.webp" alt="">
     <img class="el" id="btnStart" src="assets/btn_start.webp" alt="开始重走长征路" onclick="go(2)">
+    <div class="tip" id="tipFlag"><span class="hint">轻触红旗</span></div>
+    <div class="hintbar" id="hintP1" style="top:1062px"><span class="hint">↑ 上滑启程</span></div>
   </section>
 
   <!-- 2 目录（首屏之后按需加载，下同：data-src 由 loadPage 换成 src） -->
-  <section class="page" id="p2">
+  <section class="page" id="p2" data-mood="warm">
     <img class="bg" data-src="assets/bg_menu.webp" alt="" decoding="async">
+    <div class="fx"><i class="f1"></i><i class="f2"></i></div>
     <img class="el node" data-src="assets/node_1.webp" style="left:125px;top:230px;width:500px" onclick="go(3)" alt="瑞金出发" decoding="async">
     <img class="el node" data-src="assets/node_2.webp" style="left:125px;top:380px;width:500px" onclick="go(4)" alt="遵义会议" decoding="async">
     <img class="el node" data-src="assets/node_3.webp" style="left:125px;top:530px;width:500px" onclick="go(5)" alt="四渡赤水" decoding="async">
@@ -132,68 +399,143 @@
     <img class="el node" data-src="assets/node_5.webp" style="left:125px;top:830px;width:500px" onclick="go(7)" alt="翻越雪山草地" decoding="async">
     <img class="el node" data-src="assets/node_6.webp" style="left:125px;top:980px;width:500px" onclick="go(8)" alt="胜利会师" decoding="async">
     <img class="el" data-src="assets/btn_top.webp" style="left:265px;top:1226px;width:220px;height:72px" onclick="go(1)" alt="回到封面" decoding="async">
+    <div class="hintbar" style="top:1114px"><span class="hint">轻触站点进入 · 右滑回封面</span></div>
+    <button id="btnAtlas" type="button">进入 3D 立体沙盘 ▸</button>
   </section>
 
   <!-- 3 瑞金出发 -->
-  <section class="page" id="p3">
+  <section class="page" id="p3" data-mood="warm">
     <img class="bg" data-src="assets/bg_ruijin.webp" alt="" decoding="async">
-    <svg class="rmap" id="rmapRuijin" viewBox="0 0 750 1334" preserveAspectRatio="xMidYMid meet" role="img" aria-label="瑞金出发至湘江段示意路线"></svg>
+    <div class="fx"><i class="f1"></i><i class="f2"></i></div>
+    <canvas class="ripple grab" id="ripP3" aria-hidden="true"></canvas>
+    <svg class="rmap grab" id="rmapRuijin" viewBox="0 0 750 1334" preserveAspectRatio="xMidYMid meet" role="img" aria-label="瑞金出发至湘江段示意路线"></svg>
     <div class="hot" onclick="go(2)"></div>
     <img class="el" data-src="assets/btn_expand.webp" style="left:201px;top:896px;width:348px" onclick="openPop('ruijin')" alt="展开史实" decoding="async">
     <img class="el" data-src="assets/btn_route.webp" style="left:201px;top:996px;width:348px" onclick="showRoute('ruijin')" alt="查看路线" decoding="async">
     <img class="el" data-src="assets/btn_next.webp" style="left:245px;top:1188px;width:260px" onclick="go(4)" alt="下一节点" decoding="async">
+    <div class="tip" id="tipRipP3"><span class="hint">拖动水面 · 泛起涟漪</span></div>
+    <div class="hintbar" id="navP3" style="top:1290px"><span class="hint">左右滑动切换节点</span></div>
   </section>
 
   <!-- 4 遵义会议 -->
-  <section class="page" id="p4">
+  <section class="page" id="p4" data-mood="cool">
     <img class="bg" data-src="assets/bg_zunyi.webp" alt="" decoding="async">
-    <img class="el-static" id="glow" data-src="assets/deco_lampglow.webp" alt="" decoding="async">
-    <img class="el-static" id="lamp" data-src="assets/deco_lamp.webp" alt="" decoding="async">
+    <div class="fx"><i class="f1"></i><i class="f2"></i></div>
+    <div class="grab" id="lampHit">
+      <img class="el-static" id="glow" data-src="assets/deco_lampglow.webp" alt="" decoding="async">
+      <img class="el-static" id="lamp" data-src="assets/deco_lamp.webp" alt="" decoding="async">
+    </div>
     <div class="hot" onclick="go(2)"></div>
     <img class="el" data-src="assets/btn_expand.webp" style="left:201px;top:896px;width:348px" onclick="openPop('zunyi')" alt="展开史实" decoding="async">
     <img class="el" data-src="assets/btn_prev.webp" style="left:55px;top:1188px;width:260px" onclick="go(3)" alt="上一节点" decoding="async">
     <img class="el" data-src="assets/btn_next.webp" style="left:435px;top:1188px;width:260px" onclick="go(5)" alt="下一节点" decoding="async">
+    <div class="tip" id="tipLamp"><span class="hint">轻触油灯 · 点亮 / 熄灭</span></div>
+    <div class="hintbar" id="navP4" style="top:1290px"><span class="hint">左右滑动切换节点</span></div>
   </section>
 
   <!-- 5 四渡赤水 -->
-  <section class="page" id="p5">
+  <section class="page" id="p5" data-mood="cool">
     <img class="bg" data-src="assets/bg_chishui.webp" alt="" decoding="async">
-    <svg class="rmap" id="rmapChishui" viewBox="0 0 750 1334" preserveAspectRatio="xMidYMid meet" role="img" aria-label="四渡赤水路线示意"></svg>
+    <div class="fx"><i class="f1"></i><i class="f2"></i></div>
+    <canvas class="ripple grab" id="ripP5" aria-hidden="true"></canvas>
+    <svg class="rmap grab" id="rmapChishui" viewBox="0 0 750 1334" preserveAspectRatio="xMidYMid meet" role="img" aria-label="四渡赤水路线示意"></svg>
     <div class="hot" onclick="go(2)"></div>
     <img class="el" data-src="assets/btn_expand.webp" style="left:201px;top:896px;width:348px" onclick="openPop('chishui')" alt="展开史实" decoding="async">
     <img class="el" data-src="assets/btn_route.webp" style="left:201px;top:996px;width:348px" onclick="showRoute('chishui')" alt="查看路线" decoding="async">
     <img class="el" data-src="assets/btn_prev.webp" style="left:55px;top:1188px;width:260px" onclick="go(4)" alt="上一节点" decoding="async">
     <img class="el" data-src="assets/btn_next.webp" style="left:435px;top:1188px;width:260px" onclick="go(6)" alt="下一节点" decoding="async">
+    <div class="tip" id="tipRipP5"><span class="hint">拖动水面 · 泛起涟漪</span></div>
+    <div class="hintbar" id="navP5" style="top:1290px"><span class="hint">左右滑动切换节点</span></div>
   </section>
 
   <!-- 6 飞夺泸定桥 -->
-  <section class="page" id="p6">
+  <section class="page" id="p6" data-mood="cool">
     <img class="bg" data-src="assets/bg_luding.webp" alt="" decoding="async">
-    <img class="el-static" id="chain" data-src="assets/deco_chain.webp" alt="" decoding="async">
+    <div class="fx"><i class="f1"></i><i class="f2"></i></div>
+    <img class="el-static grab" id="chain" data-src="assets/deco_chain.webp" alt="" decoding="async" draggable="false">
     <div class="hot" onclick="go(2)"></div>
     <img class="el" data-src="assets/btn_expand.webp" style="left:201px;top:896px;width:348px" onclick="openPop('luding')" alt="展开史实" decoding="async">
     <img class="el" data-src="assets/btn_prev.webp" style="left:55px;top:1188px;width:260px" onclick="go(5)" alt="上一节点" decoding="async">
     <img class="el" data-src="assets/btn_next.webp" style="left:435px;top:1188px;width:260px" onclick="go(7)" alt="下一节点" decoding="async">
+    <div class="tip" id="tipChain"><span class="hint">按住铁索 · 左右拖动</span></div>
+    <div class="hintbar" id="navP6" style="top:1290px"><span class="hint">左右滑动切换节点</span></div>
   </section>
 
   <!-- 7 翻越雪山草地 -->
-  <section class="page" id="p7">
+  <section class="page" id="p7" data-mood="cool">
     <img class="bg" data-src="assets/bg_snow.webp" alt="" decoding="async">
+    <div class="fx"><i class="f1"></i><i class="f2"></i></div>
+    <canvas class="frost grab" id="frostP7" aria-hidden="true"></canvas>
     <div class="hot" onclick="go(2)"></div>
     <img class="el" data-src="assets/btn_expand.webp" style="left:201px;top:896px;width:348px" onclick="openPop('snow')" alt="展开史实" decoding="async">
     <img class="el" data-src="assets/btn_prev.webp" style="left:55px;top:1188px;width:260px" onclick="go(6)" alt="上一节点" decoding="async">
     <img class="el" data-src="assets/btn_next.webp" style="left:435px;top:1188px;width:260px" onclick="go(8)" alt="下一节点" decoding="async">
+    <div class="tip" id="tipFrost"><span class="hint">拖动擦去风雪</span></div>
+    <div class="hintbar" id="navP7" style="top:1290px"><span class="hint">擦净风雪后 · 左右滑动切换</span></div>
   </section>
 
   <!-- 8 胜利会师 -->
-  <section class="page" id="p8">
+  <section class="page" id="p8" data-mood="warm">
     <img class="bg" data-src="assets/bg_join.webp" alt="" decoding="async">
-    <img class="el-static" id="seal" data-src="assets/deco_seal.webp" alt="" decoding="async">
+    <div class="fx"><i class="f1"></i><i class="f2"></i></div>
+    <img class="el" id="seal" data-src="assets/deco_seal.webp" alt="盖章" decoding="async" draggable="false">
     <div id="joinFoot"><div class="l1">二万五千里 · 胜利会师</div><div class="l2">红军不怕远征难 · 万水千山只等闲</div></div>
     <div class="hot" onclick="go(2)"></div>
     <img class="el" data-src="assets/btn_expand.webp" style="left:170px;top:896px;width:348px" onclick="openPop('join')" alt="展开总结" decoding="async">
     <img class="el" data-src="assets/btn_prev.webp" style="left:245px;top:1160px;width:260px" onclick="go(7)" alt="上一节点" decoding="async">
+    <div class="tip" id="tipSeal"><span class="hint">轻触印章盖印 · 左右滑动切换</span></div>
   </section>
+
+  <!-- 3D 长征立体沙盘：可旋转 / 缩放 / 进度回放 -->
+  <div id="atlas" aria-hidden="true">
+    <div class="atlas-dim"></div>
+    <div class="sb-wrap">
+      <div class="sb-top">
+        <div class="sb-t">长征立体沙盘</div>
+        <div class="sb-sub">拖动旋转 · 双指缩放 · 四路红军 · 1934—1936</div>
+        <button id="atlasClose" type="button" aria-label="关闭沙盘">×</button>
+      </div>
+      <div class="sb-chips" id="sbChips">
+        <button class="sb-chip on" type="button" data-unit="all">全部</button>
+        <button class="sb-chip" type="button" data-unit="r1"><i style="--c:#e2572b"></i>红一</button>
+        <button class="sb-chip" type="button" data-unit="r2"><i style="--c:#3e86b5"></i>红二</button>
+        <button class="sb-chip" type="button" data-unit="r3"><i style="--c:#9b6be0"></i>红四</button>
+        <button class="sb-chip" type="button" data-unit="r25"><i style="--c:#d93636"></i>红二十五</button>
+      </div>
+      <div class="sb-stage" id="sbStage">
+        <canvas id="sbCanvas"></canvas>
+        <div id="sbLabels"></div>
+        <div class="sb-hint" id="sbHint">拖动旋转 3D 沙盘 · 双指缩放</div>
+        <div class="sb-legend">
+          <span><i style="--c:#e2572b"></i>红一方面军</span>
+          <span><i style="--c:#3e86b5"></i>红二方面军</span>
+          <span><i style="--c:#9b6be0"></i>红四方面军</span>
+          <span><i style="--c:#d93636"></i>红二十五军</span>
+        </div>
+        <div class="sb-tools">
+          <button id="sbReset" type="button">重置视角</button>
+          <button id="sbSpin" type="button" class="on">自动旋转</button>
+          <button id="sbTilt" type="button">俯视视角</button>
+        </div>
+      </div>
+      <div class="sb-info">
+        <div class="sb-date" id="sbDate">1934.10.10</div>
+        <div class="sb-title" id="sbTitle">红军长征路线图</div>
+        <div class="sb-desc" id="sbDesc"></div>
+      </div>
+      <div class="sb-time">
+        <button id="sbPlay" type="button" aria-label="播放或暂停">▶</button>
+        <div class="sb-track" id="sbTrack">
+          <div id="sbFill"></div>
+          <div id="sbTicks"></div>
+          <div id="sbThumb"></div>
+        </div>
+      </div>
+      <div class="sb-months"><span>1934.10</span><span>1935.04</span><span>1935.10</span><span>1936.04</span><span>1936.10</span><span>1937.01</span></div>
+      <div class="sb-foot">拖动旋转沙盘 · 滚轮 / 双指缩放 · 双击复位</div>
+      <div class="sb-fallback" id="sbFallback">当前浏览器不支持 WebGL，无法显示 3D 沙盘。</div>
+    </div>
+  </div>
 
   <!-- 弹窗 -->
   <div id="modal">
@@ -204,6 +546,7 @@
         <div id="kicker">史 实 档 案</div>
         <div id="cardTxt"></div>
         <div id="note">资料依据：《中国共产党历史》《长征史》等公开史料</div>
+        <div id="cardHint">下滑或点击空白处关闭</div>
       </div>
       <div id="cardIn"></div>
       <img id="closeBtn" src="assets/btn_close.webp" alt="关闭">
@@ -252,341 +595,6 @@
     resetRoutes();
   }
 
-  // ── 矢量路线图：坐标来源为公开地名经纬度（WGS-84 近似取整），坐标为手工连线示意 ──
-  // points[i] = { n: 地名, c: [经度, 纬度, 标注朝向 'l'|'r'|'t'|'b'|'tl'|'tr'|'bl'|'br', 隐藏标签] }
-  var ROUTE_DEFS = {
-    ruijin: {
-      panel: { x: 30, y: 56, w: 690, h: 824 },
-      mapBox: { x: 52, y: 196, w: 646, h: 560 },   // 地图可用区（避开标题、脚注）
-      title: '瑞金出发 · 湘江段', sub: '1934.10 — 1934.11 ｜ 于都河出发 · 突破四道封锁线',
-      note: '示意：点位按经纬度投射，折线为地名点连线，非逐日行军轨迹',
-      // 顺序即史实时序（10月瑞金→于都→信丰→仁化→汝城→道县→全州→脚山铺→界首湘江）
-      points: [
-        { n: '瑞金',   c: [116.027, 25.885, 'tr'] },
-        { n: '于都',   c: [115.410, 25.954, 'tl'] },
-        { n: '信丰',   c: [114.920, 25.390, 'bl'] },
-        { n: '仁化',   c: [113.750, 25.090, 't', 1] },
-        { n: '汝城',   c: [113.685, 25.533, 't', 1] },
-        { n: '道县',   c: [111.595, 25.529, 'b', 1] },
-        { n: '全州',   c: [111.068, 25.930, 'tr'] },
-        { n: '脚山铺', c: [110.960, 25.850, 'tr', 1] },
-        { n: '界首',   c: [110.754, 25.733, 'l'] }
-      ],
-      path: [0, 1, 2, 3, 4, 5, 6, 7, 8]
-    },
-    chishui: {
-      panel: { x: 30, y: 42, w: 690, h: 850 },
-      mapBox: { x: 60, y: 206, w: 630, h: 500 },
-      title: '四渡赤水', sub: '1935.01 — 1935.03 ｜ 赤水河两岸四次往返穿插',
-      note: '示意：经度/纬度取近邻地名点，编号 1—4 为渡河次序',
-      points: [
-        { n: '扎西',   c: [105.000, 27.850, 'l'] },
-        { n: '太平渡', c: [106.041, 28.135, 'tl'] },
-        { n: '二郎滩', c: [106.160, 28.130, 'tr'] },
-        { n: '土城',   c: [106.008, 28.286, 'l'] },
-        { n: '元厚',   c: [105.930, 28.430, 'tl'] },
-        { n: '茅台',   c: [106.370, 27.851, 'r'] },
-        { n: '淋滩',   c: [106.110, 28.010, 'br'] },
-        { n: '乌江',   c: [106.450, 27.500, 'b'] }
-      ],
-      // 每段：渡河后的行动路径（渡口→集结/佯动地），保留史实地名
-      segs: [
-        { idx: [1, 3, 4, 0], label: '一渡 1935.01.29', short: '01.29', badge: [430, 512] },
-        { idx: [0, 4, 3, 1, 2], label: '二渡 1935.02.18', short: '02.18', badge: [318, 372] },
-        { idx: [2, 1, 3, 5], label: '三渡 1935.03.16', short: '03.16', badge: [600, 372] },
-        { idx: [5, 6, 3, 1, 2, 7], label: '四渡 1935.03.21', short: '03.21', badge: [640, 600] }
-      ],
-      // 图下四渡说明表（顺序即史实）
-      legend: [
-        ['①', '1935.01.29 西渡', '土城、元厚 → 川南古蔺、扎西'],
-        ['②', '1935.02.18 东渡', '太平渡、二郎滩 → 黔北遵义'],
-        ['③', '1935.03.16 西渡', '茅台 → 古蔺、叙永'],
-        ['④', '1935.03.21 东渡', '太平渡、二郎滩 → 乌江、贵阳']
-      ]
-    }
-  };
-
-  // 经纬度 → 画布坐标（等距圆柱投影；kx 校正经度收缩，保持东西/南北比例）
-  function projectPts(def){
-    var pts = def.points;
-    var lons = pts.map(function(p){ return p.c[0]; });
-    var lats = pts.map(function(p){ return p.c[1]; });
-    var minLon = Math.min.apply(null, lons), maxLon = Math.max.apply(null, lons);
-    var minLat = Math.min.apply(null, lats), maxLat = Math.max.apply(null, lats);
-    var kx = Math.cos((minLat + maxLat) / 2 * Math.PI / 180);
-    var spanX = Math.max((maxLon - minLon) * kx, 1e-6);
-    var spanY = Math.max(maxLat - minLat, 1e-6);
-    var box = def.mapBox;
-    var s = Math.min(box.w / spanX, box.h / spanY);
-    var w = spanX * s, h = spanY * s;
-    var ox = box.x + (box.w - w) / 2;
-    var oy = box.y + (box.h - h) / 2;
-    return pts.map(function(p, i){
-      return {
-        i: i,
-        x: ox + (p.c[0] - minLon) * kx * s,
-        y: oy + (maxLat - p.c[1]) * s,
-        name: p.n, dir: p.c[2], hide: !!p.c[3]
-      };
-    });
-  }
-
-  // 平滑折线（Catmull-Rom → 三次贝塞尔），端点保持尖锐
-  function smoothPath(ps){
-    if (ps.length < 2) return '';
-    var d = 'M' + ps[0].x.toFixed(1) + ',' + ps[0].y.toFixed(1);
-    for (var i = 0; i < ps.length - 1; i++){
-      var p0 = ps[i - 1] || ps[i], p1 = ps[i], p2 = ps[i + 1], p3 = ps[i + 2] || ps[i + 1];
-      var c1x = p1.x + (p2.x - p0.x) / 6, c1y = p1.y + (p2.y - p0.y) / 6;
-      var c2x = p2.x - (p3.x - p1.x) / 6, c2y = p2.y - (p3.y - p1.y) / 6;
-      d += ' C' + c1x.toFixed(1) + ',' + c1y.toFixed(1) + ' ' +
-                  c2x.toFixed(1) + ',' + c2y.toFixed(1) + ' ' +
-                  p2.x.toFixed(1) + ',' + p2.y.toFixed(1);
-    }
-    return d;
-  }
-
-  function svgEl(tag, attrs, text){
-    var el = document.createElementNS('http://www.w3.org/2000/svg', tag);
-    if (attrs) for (var k in attrs) el.setAttribute(k, attrs[k]);
-    if (text != null) el.textContent = text;
-    return el;
-  }
-
-  // 组装一张路线卡：面板 + 标题 + 路线 + 节点 + 地名 + 图例 + 关闭。
-  // 折线固定为“未着色”底图；高亮通过 on 类由时间轴点亮，避免半途重排。
-  function buildRouteMap(svg, kind){
-    var def = ROUTE_DEFS[kind];
-    if (!def || svg.childNodes.length) return def;
-    var p = def.panel;
-    var xy = projectPts(def);
-    var lg = svg.appendChild(svgEl('g', { 'class': 'rmap-layer' }));
-
-    // 半透明纸底，保证地名在任意背景上可读
-    lg.appendChild(svgEl('rect', { 'class': 'rpanel', x: p.x, y: p.y, width: p.w, height: p.h, rx: 14 }));
-    lg.appendChild(svgEl('path', { 'class': 'rhead', d: 'M' + (p.x + 14) + ',' + p.y +
-      ' H' + (p.x + p.w - 14) + ' Q' + (p.x + p.w) + ',' + p.y + ' ' + (p.x + p.w) + ',' + (p.y + 14) +
-      ' V' + (p.y + 86) + ' H' + p.x + ' V' + (p.y + 14) +
-      ' Q' + p.x + ',' + p.y + ' ' + (p.x + 14) + ',' + p.y + ' Z' }));
-    lg.appendChild(svgEl('text', { 'class': 'rtitle', x: p.x + 36, y: p.y + 58 }, def.title));
-    lg.appendChild(svgEl('text', { 'class': 'rsub', x: p.x + 36, y: p.y + 122 }, def.sub));
-
-    // 地图内容统一裁到面板内，避免文字/线条溢出到纸底外
-    var clipId = 'rclip-' + kind;
-    var clip = svgEl('clipPath', { id: clipId });
-    clip.appendChild(svgEl('rect', { x: p.x, y: p.y + 4, width: p.w, height: p.h - 4, rx: 14 }));
-    svg.appendChild(clip);
-    var body = lg.appendChild(svgEl('g', { 'clip-path': 'url(#' + clipId + ')' }));
-
-    // 路线层：先铺底，再按时间轴点亮
-    var lineG = body.appendChild(svgEl('g', { 'class': 'rline' }));
-    var nodeG = body.appendChild(svgEl('g', { 'class': 'rnodeG' }));
-    var labG  = body.appendChild(svgEl('g', { 'class': 'rlab' }));
-    var markG = body.appendChild(svgEl('g', { 'class': 'rmark' }));
-
-    var segEls = [];
-    if (def.path) {
-      // 连续路线：一条完整路径，终点落在湘江
-      var full = def.path.map(function(i){ return xy[i]; });
-      var path = smoothPath(full);
-      lineG.appendChild(svgEl('path', { 'class': 'rbase', d: path }));
-      var lit = svgEl('path', { 'class': 'rseg', d: path });
-      segEls.push({ el: lit, seg: { idx: def.path.slice() } });
-      lineG.appendChild(lit);
-    } else {
-      // 分段路线：第 i 段 = 从第 i 个渡口到“渡河后集结地”的折线，次序即史实
-      def.segs.forEach(function(seg){
-        var ps = seg.idx.map(function(i){ return xy[i]; });
-        var d = smoothPath(ps);
-        lineG.appendChild(svgEl('path', { 'class': 'rbase', d: d }));
-        var lit = svgEl('path', { 'class': 'rseg', d: d });
-        segEls.push({ el: lit, seg: seg });
-        lineG.appendChild(lit);
-      });
-    }
-
-    // 节点与地名
-    xy.forEach(function(pt){
-      var c = svgEl('circle', { 'class': 'rnode', cx: pt.x, cy: pt.y, r: 6.5 });
-      nodeG.appendChild(c);
-      pt.node = c;
-      if (!pt.hide) {
-        var g = svgEl('g', { 'class': 'rlabel' });
-        var tx = pt.x, ty = pt.y, anchor = 'start';
-        var dir = pt.dir || 'r';
-        if (dir === 'l' || dir === 'tl' || dir === 'bl') anchor = 'end';
-        if (dir === 'tl') { ty = pt.y - 14; tx = pt.x - 10; }
-        else if (dir === 'tr') { ty = pt.y - 14; tx = pt.x + 10; }
-        else if (dir === 'bl') { ty = pt.y + 20; tx = pt.x - 10; }
-        else if (dir === 'br') { ty = pt.y + 20; tx = pt.x + 10; }
-        else if (dir === 't') { ty = pt.y - 15; anchor = 'middle'; }
-        else if (dir === 'b') { ty = pt.y + 23; anchor = 'middle'; }
-        else if (dir === 'l') { anchor = 'end'; tx = pt.x - 12; ty = pt.y + 5; }
-        else { anchor = 'start'; tx = pt.x + 12; ty = pt.y + 5; }
-        // 地名贴边时收回到面板内，避免被裁切
-        var est = pt.name.length * 15 + 6;
-        if (anchor === 'start' && tx + est > p.x + p.w - 18) tx = p.x + p.w - 18 - est;
-        if (anchor === 'end' && tx - est < p.x + 18) tx = p.x + 18 + est;
-        if (anchor === 'middle' && tx - est / 2 < p.x + 18) tx = p.x + 18 + est / 2;
-        if (anchor === 'middle' && tx + est / 2 > p.x + p.w - 18) tx = p.x + p.w - 18 - est / 2;
-        g.appendChild(svgEl('text', { x: tx, y: ty, 'text-anchor': anchor }, pt.name));
-        labG.appendChild(g);
-        pt.label = g;
-      } else {
-        pt.label = null;
-      }
-    });
-
-    // 四渡：为每段选一个“渡口”中点（取该段首尾渡口的几何中点），放序号圆标与日期
-    if (def.segs) {
-      def.segs.forEach(function(seg, si){
-        // 段号位置：优先用数据里手写坐标（避免叠压），否则取渡口连线中点
-        var bx, by;
-        if (seg.badge) { bx = seg.badge[0]; by = seg.badge[1]; }
-        else {
-          var a = xy[seg.idx[0]], b = xy[seg.idx[1]];
-          bx = (a.x + b.x) / 2; by = (a.y + b.y) / 2;
-        }
-        var g = svgEl('g', { 'class': 'rlabel' });
-        g.appendChild(svgEl('circle', { cx: bx, cy: by, r: 13 }));
-        g.appendChild(svgEl('text', { x: bx, y: by + 5, 'text-anchor': 'middle' }, String(si + 1)));
-        markG.appendChild(g);
-        segEls[si].mark = g;
-        // 段号旁的小字：渡河日期
-        var lbl = svgEl('text', { 'class': 'rlabel rtag', x: bx + (si % 2 ? 19 : -19), y: by + 4,
-          'text-anchor': si % 2 ? 'start' : 'end' }, seg.short || '');
-        markG.appendChild(lbl);
-        segEls[si].tag = lbl;
-      });
-    }
-
-    // 图下说明区：四渡的日期与渡口（可核对）
-    var rows = [];
-    if (def.legend) {
-      var fy = p.y + p.h - 216;
-      def.legend.forEach(function(row, i){
-        var t = svgEl('text', { 'class': 'rnote rlegrow', x: p.x + 44, y: fy + i * 30 });
-        t.innerHTML = '<tspan fill="#9B1B16" font-weight="700">' + row[0] + ' ' + row[1] + '</tspan>' +
-                      '<tspan dx="10">' + row[2] + '</tspan>';
-        body.appendChild(t);
-        rows.push(t);
-      });
-    }
-    if (def.note) {
-      body.appendChild(svgEl('text', { 'class': 'rfoot', x: p.x + 44, y: p.y + p.h - 28 }, def.note));
-    }
-
-    // 关闭按钮：与史实弹窗一致的“右上角”操作预期
-    var close = svgEl('g', { 'class': 'rclose' });
-    close.appendChild(svgEl('circle', { cx: p.x + p.w - 46, cy: p.y + 44, r: 18 }));
-    close.appendChild(svgEl('text', { x: p.x + p.w - 46, y: p.y + 51, 'text-anchor': 'middle' }, '×'));
-    close.addEventListener('click', closeRoute);
-    lg.appendChild(close);
-
-    svg._rmap = { def: def, xy: xy, segs: segEls, rows: rows, root: lg };
-    return def;
-  }
-
-  function routeActs(kind){
-    var svg = document.getElementById(kind === 'ruijin' ? 'rmapRuijin' : 'rmapChishui');
-    return svg;
-  }
-
-  var timers = [];
-  function clearRouteTimers(){
-    timers.forEach(clearTimeout); timers = [];
-  }
-
-  function resetRoutes(){
-    clearRouteTimers();
-    ['rmapRuijin', 'rmapChishui'].forEach(function(id){
-      var svg = document.getElementById(id);
-      if (!svg) return;
-      svg.classList.remove('show-leg');
-      var st = svg._rmap;
-      if (!st) return;
-      Array.prototype.forEach.call(svg.querySelectorAll('.on'), function(el){
-        el.classList.remove('on');
-        if (el.tagName === 'path') el.style.strokeDashoffset = '';
-      });
-      st.xy.forEach(function(pt){
-        pt.node.classList.remove('on');
-        if (pt.label) pt.label.classList.remove('on');
-      });
-      if (st.rows) st.rows.forEach(function(r){ r.classList.remove('on'); });
-    });
-  }
-
-  function closeRoute(){
-    resetRoutes();
-  }
-
-  // 时间轴：底图 → 按史实顺序（节点）点亮 → 路线擦入
-  function showRoute(kind){
-    var svg = routeActs(kind);
-    var def = buildRouteMap(svg, kind);
-    if (!def) return;
-    var st = svg._rmap;
-    resetRoutes();
-
-    // 图例/面板随卡片立即出现，路线本体按次序点亮
-    svg.classList.add('show-leg');
-
-    if (def.path) {
-      // 连续路线：边加节点边擦线，最后落在界首（湘江）
-      var full = def.path.slice();
-      var el = st.segs[0].el;
-      var total = applyDash(el);
-      el.style.transition = 'none';
-      el.style.strokeDashoffset = total;
-      el.getBoundingClientRect();
-      el.style.transition = 'stroke-dashoffset 1.6s ease, opacity .35s ease';
-      el.style.strokeDashoffset = 0;
-      el.classList.add('on');
-      full.forEach(function(idx, i){
-        timers.push(setTimeout(function(){
-          var pt = st.xy[idx];
-          pt.node.classList.add('on');
-          if (pt.label) pt.label.classList.add('on');
-        }, 100 + i * 190));
-      });
-    } else {
-      // 四渡：每段独立擦入，节点与说明行随段点亮，段号依序出现
-      var done = {};
-      st.segs.forEach(function(s, si){
-        var base = 160 + si * 900;
-        timers.push(setTimeout(function(){
-          var total = applyDash(s.el);
-          s.el.style.transition = 'none';
-          s.el.style.strokeDashoffset = total;
-          s.el.getBoundingClientRect();
-          s.el.style.transition = 'stroke-dashoffset .62s ease, opacity .3s ease';
-          s.el.style.strokeDashoffset = 0;
-          s.el.classList.add('on');
-          s.seg.idx.forEach(function(idx, k){
-            var pt = st.xy[idx];
-            if (done[idx]) return;
-            done[idx] = true;
-            timers.push(setTimeout(function(){
-              pt.node.classList.add('on');
-              if (pt.label) pt.label.classList.add('on');
-            }, 140 + k * 120));
-          });
-          if (s.mark) s.mark.classList.add('on');
-          if (s.tag) s.tag.classList.add('on');
-          if (st.rows && st.rows[si]) st.rows[si].classList.add('on');
-        }, base));
-      });
-    }
-  }
-  // 给路径设置描边虚线长度，返回总长度用于“线擦入”
-  function applyDash(el){
-    var len = 0;
-    try { len = el.getTotalLength(); } catch (e) {}
-    if (!len) len = 1200;
-    el.style.strokeDasharray = len + ' ' + len;
-    return len;
-  }
 
   // 把数字（年份、日期、人数、里程、世纪）连同紧邻的量词包成不可拆分的片段，避免"1934年"被断成"1 / 0月"
   function protectNums(txt){
@@ -619,8 +627,11 @@
   var ty = 0, tx = 0;
   stage.addEventListener('touchstart', function(e){
     ty = e.touches[0].clientY; tx = e.touches[0].clientX;
+    var atlasEl = document.getElementById('atlas');
+    window.__grab = !!(e.target.closest && e.target.closest('.grab')) || (!!atlasEl && document.getElementById('atlas').classList.contains('on'));
   }, { passive: true });
   stage.addEventListener('touchend', function(e){
+    if (window.__grab) { window.__grab = false; return; }
     if (document.getElementById('modal').classList.contains('on')) return;
     var dy = e.changedTouches[0].clientY - ty;
     var dx = e.changedTouches[0].clientX - tx;
@@ -635,7 +646,6 @@
     var n = parseInt(q.get('p') || '1', 10);
     if (n > 1) { loadPage(n); document.getElementById('p1').classList.remove('active'); document.getElementById('p' + n).classList.add('active'); cur = n; }
     if (q.get('pop')) openPop(q.get('pop'));
-    if (q.get('route') === '1') { if (cur === 3) showRoute('ruijin'); if (cur === 5) showRoute('chishui'); }
 
     // 首屏加载完成后，空闲时依次预加载其余页面，避免翻页时白屏
     window.addEventListener('load', function(){
@@ -649,5 +659,419 @@
     });
   })();
 </script>
+<script>
+/* ===== v2 移动端交互增强：路线关闭修复 / 手势 / 点位互动 / 氛围粒子 / 配乐 ===== */
+(function(){
+  'use strict';
+  var $ = function(id){ return document.getElementById(id); };
+  var stage = $('stage');
+  var reduceMotion = !!(window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches);
+
+  function hideHint(el){
+    if (!el) return;
+    el.classList.add('off');
+    var h = el.querySelector && el.querySelector('.hint');
+    if (h) h.classList.add('off');
+  }
+  function hideNavHints(){
+    var list = document.querySelectorAll('.hintbar[id^="nav"] .hint');
+    for (var i = 0; i < list.length; i++) list[i].classList.add('off');
+  }
+  function stageScale(){
+    var r = stage.getBoundingClientRect();
+    return (r.width / 750) || 1;
+  }
+
+
+  /* ---------- 2. 手势：封面上滑 / 目录右滑 / 节点页左右滑 ---------- */
+  var g = { active: false, x: 0, y: 0 };
+  stage.addEventListener('touchstart', function(e){
+    if (e.touches.length !== 1 || $('modal').classList.contains('on') || $('atlas').classList.contains('on') || (e.target.closest && e.target.closest('.grab'))) {
+      g.active = false; return;
+    }
+    g.active = true; g.x = e.touches[0].clientX; g.y = e.touches[0].clientY;
+  }, { passive: true });
+  stage.addEventListener('touchmove', function(e){
+    // 阻止手机浏览器把横向 / 纵向滑动识别成“后退 / 下拉刷新”手势
+    if (!g.active || e.touches.length !== 1) return;
+    if (e.cancelable) e.preventDefault();
+  }, { passive: false });
+  stage.addEventListener('touchend', function(e){
+    if (!g.active) return;
+    g.active = false;
+    if ($('modal').classList.contains('on')) return;
+    var dx = e.changedTouches[0].clientX - g.x;
+    var dy = e.changedTouches[0].clientY - g.y;
+    handleSwipe(dx, dy);
+  }, { passive: true });
+
+  function handleSwipe(dx, dy){
+    if ($('atlas').classList.contains('on')) return;
+    var adx = Math.abs(dx), ady = Math.abs(dy);
+    if (Math.max(adx, ady) < 56) return;
+    if (adx > ady * 1.15) {
+      // 水平滑动
+      if (dx < 0) {                       // 左滑 → 下一站/进入
+        if (cur === 1) go(2);
+        else if (cur >= 3 && cur < 8) { go(cur + 1); hideNavHints(); }
+      } else {                            // 右滑 → 上一站/回封面
+        if (cur === 2) go(1);
+        else if (cur === 3) go(2);
+        else if (cur > 3) { go(cur - 1); hideNavHints(); }
+      }
+    } else {
+      // 垂直滑动（节点页由原有逻辑处理，这里补封面与目录）
+      if (cur === 1 && dy < 0) go(2);
+      else if (cur === 2 && dy < 0) go(3);
+    }
+  }
+
+  /* ---------- 3. 全屏氛围粒子 ---------- */
+  var dust = $('dust'), dctx = dust.getContext('2d');
+  var DW = 375, DH = 667;
+  dust.width = DW; dust.height = DH;
+  var parts = [];
+  function airMode(){
+    if (cur === 7) return 'snow';
+    if (cur === 4 || cur === 6) return 'dust';
+    if (cur === 5) return 'mist';
+    return 'ember';
+  }
+  function newPart(mode, spread){
+    var p = { x: Math.random() * DW, y: Math.random() * DH, r: 0.9 + Math.random() * 1.6,
+      sp: 0.25 + Math.random() * 0.5, ph: Math.random() * 6.283, a: 0.28 + Math.random() * 0.5 };
+    if (mode === 'snow') { p.r = 1 + Math.random() * 2; p.a = 0.35 + Math.random() * 0.55; if (!spread) p.y = -8; }
+    else if (mode === 'ember') { p.r = 0.8 + Math.random() * 1.5; if (!spread) p.y = DH + 8; }
+    else if (mode === 'mist') { p.r = 1.2 + Math.random() * 1.6; p.sp = 0.12 + Math.random() * 0.24; if (!spread) { p.x = Math.random() * DW; p.y = Math.random() * DH; } }
+    else { p.r = 0.8 + Math.random() * 1.2; p.sp = 0.15 + Math.random() * 0.3; if (!spread) p.y = Math.random() * DH; }
+    return p;
+  }
+  function initParts(){
+    var mode = airMode();
+    var n = mode === 'snow' ? 44 : (mode === 'mist' ? 24 : 28);
+    parts = [];
+    for (var i = 0; i < n; i++) parts.push(newPart(mode, true));
+  }
+  (function dustLoop(){
+    if (reduceMotion) return;
+    var last = 0;
+    function frame(now){
+      requestAnimationFrame(frame);
+      if (document.hidden || now - last < 33) return;
+      last = now;
+      var mode = airMode(), t = now * 0.001;
+      dctx.clearRect(0, 0, DW, DH);
+      for (var i = 0; i < parts.length; i++) {
+        var p = parts[i];
+        if (mode === 'snow') {
+          p.y += p.sp; p.x += Math.sin(t * 0.9 + p.ph) * 0.42 + 0.1;
+          if (p.y > DH + 6) { p.y = -6; p.x = Math.random() * DW; }
+          if (p.x > DW + 6) p.x = -6; else if (p.x < -6) p.x = DW + 6;
+          dctx.fillStyle = 'rgba(255,255,255,' + (p.a * 0.85).toFixed(2) + ')';
+          dctx.beginPath(); dctx.arc(p.x, p.y, p.r, 0, 6.283); dctx.fill();
+        } else if (mode === 'ember') {
+          p.y -= p.sp * 0.55; p.x += Math.sin(t * 0.8 + p.ph) * 0.32;
+          if (p.y < -6) { p.y = DH + 6; p.x = Math.random() * DW; }
+          var fl = 0.55 + 0.45 * Math.sin(t * 3.2 + p.ph);
+          dctx.fillStyle = 'rgba(255,' + (170 + Math.round(40 * fl)) + ',96,' + (p.a * fl * 0.85).toFixed(2) + ')';
+          dctx.beginPath(); dctx.arc(p.x, p.y, p.r * 0.85, 0, 6.283); dctx.fill();
+        } else if (mode === 'dust') {
+          p.x += Math.sin(t * 0.6 + p.ph) * 0.2 + 0.05; p.y -= p.sp * 0.12;
+          if (p.y < -4) { p.y = DH + 4; p.x = Math.random() * DW; }
+          if (p.x > DW + 4) p.x = -4;
+          dctx.fillStyle = 'rgba(255,236,214,' + (p.a * 0.45).toFixed(2) + ')';
+          dctx.beginPath(); dctx.arc(p.x, p.y, p.r * 0.8, 0, 6.283); dctx.fill();
+        } else {
+          p.x += p.sp * 0.35; p.y += 0.05;
+          if (p.x > DW + 8) p.x = -8;
+          if (p.y > DH + 8) p.y = -8;
+          dctx.fillStyle = 'rgba(205,220,245,' + (p.a * 0.28).toFixed(2) + ')';
+          dctx.beginPath(); dctx.arc(p.x, p.y, p.r * 1.8, 0, 6.283); dctx.fill();
+        }
+      }
+    }
+    requestAnimationFrame(frame);
+  })();
+
+  /* ---------- 通用拖动绑定 ---------- */
+  function bindDrag(el, onStart, onMove, onEnd){
+    var active = false;
+    function pt(e){
+      var t = (e.touches && e.touches[0]) || (e.changedTouches && e.changedTouches[0]) || e;
+      return { x: t.clientX, y: t.clientY };
+    }
+    el.addEventListener('touchstart', function(e){ active = true; var p = pt(e); onStart(p.x, p.y); }, { passive: true });
+    el.addEventListener('touchmove', function(e){
+      if (!active) return;
+      if (e.cancelable) e.preventDefault();
+      var p = pt(e); onMove(p.x, p.y);
+    }, { passive: false });
+    el.addEventListener('touchend', function(e){ if (!active) return; active = false; var p = pt(e); onEnd(p.x, p.y); }, { passive: true });
+    el.addEventListener('touchcancel', function(e){ if (!active) return; active = false; var p = pt(e); onEnd(p.x, p.y); }, { passive: true });
+    el.addEventListener('mousedown', function(e){ active = true; onStart(e.clientX, e.clientY); });
+    window.addEventListener('mousemove', function(e){ if (active) onMove(e.clientX, e.clientY); });
+    window.addEventListener('mouseup', function(e){ if (active) { active = false; onEnd(e.clientX, e.clientY); } });
+  }
+
+  /* ---------- 4. 封面：轻触红旗 ---------- */
+  (function(){
+    var flag = $('flag');
+    flag.addEventListener('click', function(){
+      flag.classList.remove('wave');
+      void flag.offsetWidth;
+      flag.classList.add('wave');
+      $('p1').classList.add('flag-on');
+      hideHint($('tipFlag'));
+    });
+  })();
+
+  /* ---------- 5. 遵义：轻触油灯点亮 / 熄灭 ---------- */
+  (function(){
+    var p4 = $('p4');
+    $('lampHit').addEventListener('click', function(){
+      p4.classList.toggle('lamp-off');
+      hideHint($('tipLamp'));
+    });
+  })();
+
+  /* ---------- 6. 瑞金 / 赤水：拖动水面泛起涟漪 ---------- */
+  function initRipple(canvas, tipId){
+    var W = 375, H = 150;
+    canvas.width = W; canvas.height = H;
+    var ctx = canvas.getContext('2d');
+    var rings = [], raf = null, lastPt = null;
+    function toLocal(cx, cy){
+      var r = canvas.getBoundingClientRect();
+      return { x: (cx - r.left) / r.width * W, y: (cy - r.top) / r.height * H };
+    }
+    function add(x, y, s){
+      rings.push({ x: x, y: y, r: 2, a: 0.55 * s, vr: 0.55 + Math.random() * 0.25 });
+      if (rings.length > 28) rings.shift();
+    }
+    function draw(){
+      ctx.clearRect(0, 0, W, H);
+      for (var i = rings.length - 1; i >= 0; i--) {
+        var g = rings[i];
+        g.r += g.vr; g.a *= 0.972;
+        if (g.a < 0.02 || g.r > 130) { rings.splice(i, 1); continue; }
+        ctx.beginPath();
+        ctx.ellipse(g.x, g.y, g.r, g.r * 0.42, 0, 0, Math.PI * 2);
+        ctx.strokeStyle = 'rgba(225,238,255,' + g.a.toFixed(3) + ')';
+        ctx.lineWidth = 1.4; ctx.stroke();
+        ctx.beginPath();
+        ctx.ellipse(g.x, g.y, g.r * 0.55, g.r * 0.55 * 0.42, 0, 0, Math.PI * 2);
+        ctx.strokeStyle = 'rgba(255,255,255,' + (g.a * 0.45).toFixed(3) + ')';
+        ctx.lineWidth = 1; ctx.stroke();
+      }
+      if (rings.length) raf = requestAnimationFrame(draw);
+      else { raf = null; ctx.clearRect(0, 0, W, H); }
+    }
+    bindDrag(canvas,
+      function(cx, cy){
+        var p = toLocal(cx, cy); lastPt = p;
+        add(p.x, p.y, 0.8);
+        hideHint($(tipId));
+        if (!raf) raf = requestAnimationFrame(draw);
+      },
+      function(cx, cy){
+        var p = toLocal(cx, cy);
+        if (lastPt && Math.hypot(p.x - lastPt.x, p.y - lastPt.y) > 7) {
+          add(p.x, p.y, 1); lastPt = p;
+        }
+      },
+      function(){ lastPt = null; }
+    );
+  }
+  initRipple($('ripP3'), 'tipRipP3');
+  initRipple($('ripP5'), 'tipRipP5');
+
+  /* ---------- 7. 泸定：按住铁索左右拖动 ---------- */
+  (function(){
+    var chain = $('chain'), startX = 0;
+    function setDeg(d){
+      chain.style.transform = 'rotate(' + d.toFixed(2) + 'deg) translateX(' + (d * 7).toFixed(1) + 'px)';
+    }
+    bindDrag(chain,
+      function(cx){
+        startX = cx;
+        chain.classList.add('dragging');
+        chain.style.transition = 'none';
+        hideHint($('tipChain'));
+      },
+      function(cx){
+        var dx = (cx - startX) / stageScale();
+        setDeg(Math.max(-6, Math.min(6, dx * 0.016)));
+      },
+      function(){
+        chain.classList.remove('dragging');
+        chain.style.transition = 'transform .9s cubic-bezier(.2,1.5,.3,1)';
+        setDeg(0);
+        setTimeout(function(){ chain.style.transition = ''; chain.style.transform = ''; }, 920);
+      }
+    );
+  })();
+
+  /* ---------- 8. 雪山：拖动擦去风雪 ---------- */
+  (function(){
+    var cv = $('frostP7'), ctx = cv.getContext('2d');
+    var cleared = false, cells = null, LW = 375, LH = 667, GX = 8, GY = 14;
+    cv.width = LW; cv.height = LH;
+    function drawFrost(){
+      cleared = false;
+      cv.classList.remove('done');
+      cv.classList.remove('gone');
+      ctx.globalCompositeOperation = 'source-over';
+      ctx.clearRect(0, 0, LW, LH);
+      var lg = ctx.createLinearGradient(0, 0, 0, LH);
+      lg.addColorStop(0, 'rgba(226,236,250,.80)');
+      lg.addColorStop(0.55, 'rgba(214,228,246,.72)');
+      lg.addColorStop(1, 'rgba(198,214,238,.82)');
+      ctx.fillStyle = lg; ctx.fillRect(0, 0, LW, LH);
+      for (var i = 0; i < 150; i++) {
+        var x = Math.random() * LW, y = Math.random() * LH, r = 6 + Math.random() * 26;
+        var rg = ctx.createRadialGradient(x, y, 0, x, y, r);
+        rg.addColorStop(0, 'rgba(255,255,255,.30)');
+        rg.addColorStop(1, 'rgba(255,255,255,0)');
+        ctx.fillStyle = rg; ctx.beginPath(); ctx.arc(x, y, r, 0, 6.283); ctx.fill();
+      }
+      for (var j = 0; j < 90; j++) {
+        ctx.fillStyle = 'rgba(255,255,255,' + (0.35 + Math.random() * 0.45).toFixed(2) + ')';
+        ctx.beginPath(); ctx.arc(Math.random() * LW, Math.random() * LH, Math.random() * 1.6 + 0.5, 0, 6.283); ctx.fill();
+      }
+      cells = [];
+      for (var k = 0; k < GX * GY; k++) cells.push(false);
+    }
+    function eraseAt(cx, cy){
+      if (cleared) return;
+      var r = cv.getBoundingClientRect();
+      var x = (cx - r.left) / r.width * LW, y = (cy - r.top) / r.height * LH;
+      ctx.globalCompositeOperation = 'destination-out';
+      var br = 34;
+      var g = ctx.createRadialGradient(x, y, br * 0.3, x, y, br);
+      g.addColorStop(0, 'rgba(0,0,0,1)'); g.addColorStop(1, 'rgba(0,0,0,0)');
+      ctx.fillStyle = g; ctx.beginPath(); ctx.arc(x, y, br, 0, 6.283); ctx.fill();
+      ctx.globalCompositeOperation = 'source-over';
+      var gx = Math.floor(x / (LW / GX)), gy = Math.floor(y / (LH / GY));
+      if (gx >= 0 && gx < GX && gy >= 0 && gy < GY) cells[gy * GX + gx] = true;
+      var cnt = 0;
+      for (var i = 0; i < cells.length; i++) if (cells[i]) cnt++;
+      if (cnt / cells.length > 0.55) {
+        cleared = true;
+        cv.classList.add('done');
+        hideHint($('tipFrost'));
+        hideHint($('navP7') && $('navP7').querySelector('.hint'));
+        // 等淡出结束后再放行滑动手势，避免最后一下拖动被识别成翻页
+        setTimeout(function(){ if (cleared) cv.classList.add('gone'); }, 900);
+      }
+    }
+    drawFrost();
+    bindDrag(cv, eraseAt, eraseAt, function(){});
+    window.__resetFrost = function(){
+      if (!cells || cleared) drawFrost();
+    };
+  })();
+
+  /* ---------- 9. 会师：轻触印章盖印 ---------- */
+  (function(){
+    var seal = $('seal');
+    seal.addEventListener('click', function(){
+      seal.classList.add('tap');
+      seal.classList.remove('stamped');
+      void seal.offsetWidth;
+      seal.classList.add('stamped');
+      $('p8').classList.add('sealed');
+      hideHint($('tipSeal'));
+      if (navigator.vibrate) { try { navigator.vibrate(18); } catch (e) {} }
+    });
+  })();
+
+
+  /* ---------- 10. 弹窗：下滑关闭 ---------- */
+  (function(){
+    var modal = $('modal'), card = $('card'), sy = null;
+    modal.addEventListener('touchstart', function(e){
+      if (e.touches.length !== 1) return;
+      sy = e.touches[0].clientY;
+      card.classList.add('dragging');
+      card.style.transform = '';
+    }, { passive: true });
+    modal.addEventListener('touchmove', function(e){
+      if (sy === null) return;
+      var dy = e.touches[0].clientY - sy;
+      if (dy > 0) card.style.transform = 'translateY(' + dy + 'px) scale(' + (1 - Math.min(.08, dy / 1400)).toFixed(3) + ')';
+    }, { passive: true });
+    modal.addEventListener('touchend', function(e){
+      if (sy === null) return;
+      var dy = e.changedTouches[0].clientY - sy;
+      sy = null;
+      card.classList.remove('dragging');
+      card.style.transform = '';
+      if (dy > 90) closePop();
+    }, { passive: true });
+  })();
+
+  /* ---------- 11. 背景音乐 ---------- */
+  var bgm = $('bgm'), mBtn = $('musicBtn'), mTip = $('musicTip');
+  var musicOn = false;
+  var userMuted = false;
+  try { userMuted = localStorage.getItem('cz_bgm_off') === '1'; } catch (e) {}
+  function syncMusicBtn(){
+    mBtn.classList.toggle('playing', musicOn);
+    mBtn.classList.toggle('off', !musicOn && userMuted);
+    mBtn.setAttribute('aria-pressed', musicOn ? 'true' : 'false');
+  }
+  function hideMusicTip(){ mTip.classList.add('hide'); }
+  function playMusic(){
+    if (musicOn) return;
+    try {
+      var pr = bgm.play();
+      if (pr && pr.then) {
+        pr.then(function(){ musicOn = true; syncMusicBtn(); hideMusicTip(); })
+          .catch(function(){ musicOn = false; syncMusicBtn(); });
+      } else { musicOn = !bgm.paused; syncMusicBtn(); }
+    } catch (e) { musicOn = false; syncMusicBtn(); }
+  }
+  syncMusicBtn();
+  mBtn.addEventListener('click', function(e){
+    e.stopPropagation();
+    hideMusicTip();
+    if (musicOn) {
+      bgm.pause(); musicOn = false; userMuted = true;
+      try { localStorage.setItem('cz_bgm_off', '1'); } catch (err) {}
+    } else {
+      userMuted = false;
+      try { localStorage.removeItem('cz_bgm_off'); } catch (err) {}
+      playMusic();
+    }
+    syncMusicBtn();
+  });
+  stage.addEventListener('pointerdown', function(e){
+    if (e.target === mBtn || (mBtn.contains && mBtn.contains(e.target))) return;
+    if (!userMuted && !musicOn) playMusic();
+    if (musicOn) hideMusicTip();
+  }, { passive: true });
+  document.addEventListener('visibilitychange', function(){
+    if (document.hidden) { if (musicOn) bgm.pause(); }
+    else if (musicOn) { var pr = bgm.play(); if (pr && pr.catch) pr.catch(function(){}); }
+  });
+  setTimeout(hideMusicTip, 7000);
+
+  /* ---------- 12. 页面切换时刷新氛围 ---------- */
+  var _go = go;
+  go = function(n){
+    _go(n);
+    initParts();
+    if (n === 7 && window.__resetFrost) window.__resetFrost();
+  };
+
+  /* ---------- 13. 初始化 ---------- */
+  initParts();
+})();
+</script>
+<script src="assets/vendor/three.min.js"></script>
+<script src="assets/js/terrain.js"></script>
+<script src="assets/js/routes-data.js"></script>
+<script src="assets/js/route-detail.js"></script>
+<script src="assets/js/sandbox3d.js"></script>
 </body>
 </html>
