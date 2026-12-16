@@ -9,3 +9,11 @@ assets/route_chishui_1.png
 assets/route_chishui_2.png
 assets/route_chishui_3.png
 assets/route_chishui_4.png
+# 部署与分享工具缓存
+.wrangler/
+.trae-html-share-packages/
+# 木疙瘩备选方案（说明稿与切图素材，非当前 H5 运行文件）
+mugeda/
+木疙瘩制作方案.html
+# 本地生成的分享二维码
+二维码/

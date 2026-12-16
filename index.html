@@ -34,9 +34,9 @@
   #btnStart{left:95px;top:1140px;width:560px;height:112px;animation:breathe 3.4s ease-in-out infinite}
   @keyframes breathe{0%,100%{filter:brightness(1)}50%{filter:brightness(1.1)}}
 
-  /* 遵义油灯 */
-  #glow{left:447px;top:823px;width:360px;height:360px;opacity:.6;animation:flicker 2.8s ease-in-out infinite}
-  #lamp{left:552px;top:900px;width:150px;height:200px;animation:lampSway 4.6s ease-in-out infinite;transform-origin:50% 100%}
+  /* 遵义油灯（#glow / #lamp 定位相对 #lampHit：550,876） */
+  #glow{left:-103px;top:-53px;width:360px;height:360px;opacity:.6;animation:flicker 2.8s ease-in-out infinite}
+  #lamp{left:2px;top:24px;width:150px;height:200px;animation:lampSway 4.6s ease-in-out infinite;transform-origin:50% 100%}
   @keyframes flicker{0%,100%{opacity:.42}22%{opacity:.70}38%{opacity:.48}56%{opacity:.80}74%{opacity:.52}}
   @keyframes lampSway{0%,100%{transform:rotate(-.8deg)}50%{transform:rotate(.9deg)}}
 
@@ -104,8 +104,7 @@
   .node{cursor:pointer;transition:filter .2s ease,transform .2s ease}
   .node:active{filter:brightness(1.1);transform:scale(.98)}
 
-  /* 会师页落款 */
-  #seal{left:52px;top:996px;width:146px;height:146px;transform:rotate(-7deg);opacity:.92}
+  /* 会师页落款（印章样式见下方「会师落款印」） */
   /* 落款两行总高 57px，底边须留在 1334px 画布内，避免被 overflow:hidden 裁掉 */
   #joinFoot{position:absolute;left:0;top:1260px;width:750px;text-align:center;pointer-events:none}
   #joinFoot .l1{font-size:26px;line-height:30px;letter-spacing:5px;color:#F3E2C0;opacity:.92}
@@ -192,18 +191,39 @@
   #p4.lamp-off #glow{opacity:.05!important;animation:none}
   #p4.lamp-off #lamp{filter:brightness(.4) saturate(.55);animation:none}
   #p4.lamp-off .fx .f1{opacity:.25}
+  #lampHit.flash #glow{animation:lampFlash .65s ease-out}
+  @keyframes lampFlash{0%{opacity:.15}45%{opacity:1}100%{opacity:.6}}
 
   /* 泸定铁索 */
   #chain.grab{cursor:grab}
   #chain.dragging{animation:none!important}
 
-  /* 会师印章 */
-  #seal{cursor:pointer;pointer-events:auto;opacity:.26;transform:rotate(-16deg) scale(1.18);filter:grayscale(.25);
-    transition:opacity .3s ease,filter .3s ease,transform .5s cubic-bezier(.2,1.6,.4,1)}
-  #seal.tap{opacity:.95;filter:drop-shadow(0 0 10px rgba(255,236,190,.8));transform:rotate(-7deg) scale(1)}
-  #seal.stamped{animation:stampIn .6s cubic-bezier(.2,1.5,.35,1)}
-  @keyframes stampIn{0%{transform:scale(1.8) rotate(-20deg);opacity:0}60%{transform:scale(.93) rotate(-6deg);opacity:1}100%{transform:scale(1) rotate(-7deg);opacity:.95}}
+  /* 会师落款印：米色落款笺 + 朱红印章 */
+  #seal{position:absolute;left:44px;top:978px;width:172px;height:172px;padding:0;border:0;cursor:pointer;
+    pointer-events:auto;z-index:3;border-radius:10px;display:flex;align-items:center;justify-content:center;
+    background:linear-gradient(160deg,#F9F0DC,#ECD9B8);
+    box-shadow:0 8px 22px rgba(50,12,6,.42),inset 0 0 0 1px rgba(155,27,22,.26),inset 0 0 26px rgba(150,96,40,.2);
+    -webkit-appearance:none;appearance:none;-webkit-tap-highlight-color:transparent;outline:none;
+    animation:sealBreath 2.4s ease-in-out infinite}
+  #seal::before{content:"";position:absolute;inset:7px;border:1px solid rgba(155,27,22,.36);border-radius:6px;pointer-events:none}
+  #seal img{width:128px;height:128px;display:block;pointer-events:none;user-select:none;-webkit-user-drag:none;
+    opacity:.5;transform:rotate(-7deg) scale(1.08);mix-blend-mode:multiply;
+    transition:opacity .3s ease,transform .45s cubic-bezier(.2,1.5,.4,1)}
+  #seal.tap img{opacity:.95;transform:rotate(-7deg) scale(1)}
+  #seal.stamped{animation:none}
+  #seal.stamped img{animation:stampIn .55s cubic-bezier(.2,1.6,.35,1);opacity:.96;transform:rotate(-7deg) scale(1)}
+  @keyframes sealBreath{0%,100%{transform:rotate(-4deg) scale(1)}
+    50%{transform:rotate(-4deg) scale(1.035);box-shadow:0 10px 26px rgba(50,12,6,.46),0 0 22px 4px rgba(255,226,170,.55),inset 0 0 0 1px rgba(155,27,22,.26),inset 0 0 26px rgba(150,96,40,.2)}}
+  @keyframes stampIn{0%{transform:rotate(-18deg) scale(1.85);opacity:0}55%{transform:rotate(-5deg) scale(.9);opacity:1}100%{transform:rotate(-7deg) scale(1);opacity:.96}}
   #p8.sealed #stage{animation:none}
+
+  /* 油灯定位高亮圈 */
+  .tapCue{position:absolute;z-index:4;pointer-events:none;border:2px solid rgba(255,228,176,.9);
+    box-shadow:0 0 20px rgba(255,198,110,.6),inset 0 0 16px rgba(255,198,110,.3);
+    animation:cuePulse 1.9s ease-in-out infinite;transition:opacity .4s ease}
+  .tapCue.off{opacity:0;animation:none}
+  #cueLamp{left:540px;top:890px;width:174px;height:230px;border-radius:50%}
+  @keyframes cuePulse{0%,100%{transform:scale(.97);opacity:.55}50%{transform:scale(1.04);opacity:1}}
 
   /* 路线图：可显示 / 可关闭 */
   .rmap{display:block;opacity:0;visibility:hidden;pointer-events:none;transition:opacity .32s ease,visibility 0s .32s}
@@ -365,7 +385,7 @@
   .hintbar .hint{font-size:18px;padding:4px 16px;letter-spacing:1.5px}
 
   @media (prefers-reduced-motion:reduce){
-    .fx .f1,.fx .f2,.hint,#musicTip,#musicBtn .bars i{animation:none}
+    .fx .f1,.fx .f2,.hint,#musicTip,#musicBtn .bars i,.tapCue,#seal{animation:none}
     #flag,#glow,#lamp,#chain,#btnStart{animation:none}
   }
 </style>
@@ -425,6 +445,7 @@
       <img class="el-static" id="glow" data-src="assets/deco_lampglow.webp" alt="" decoding="async">
       <img class="el-static" id="lamp" data-src="assets/deco_lamp.webp" alt="" decoding="async">
     </div>
+    <div class="tapCue" id="cueLamp"></div>
     <div class="hot" onclick="go(2)"></div>
     <img class="el" data-src="assets/btn_expand.webp" style="left:201px;top:896px;width:348px" onclick="openPop('zunyi')" alt="展开史实" decoding="async">
     <img class="el" data-src="assets/btn_prev.webp" style="left:55px;top:1188px;width:260px" onclick="go(3)" alt="上一节点" decoding="async">
@@ -478,7 +499,9 @@
   <section class="page" id="p8" data-mood="warm">
     <img class="bg" data-src="assets/bg_join.webp" alt="" decoding="async">
     <div class="fx"><i class="f1"></i><i class="f2"></i></div>
-    <img class="el" id="seal" data-src="assets/deco_seal.webp" alt="盖章" decoding="async" draggable="false">
+    <button type="button" id="seal" aria-label="轻触盖上印章">
+      <img data-src="assets/deco_seal.webp" alt="" decoding="async" draggable="false">
+    </button>
     <div id="joinFoot"><div class="l1">二万五千里 · 胜利会师</div><div class="l2">红军不怕远征难 · 万水千山只等闲</div></div>
     <div class="hot" onclick="go(2)"></div>
     <img class="el" data-src="assets/btn_expand.webp" style="left:170px;top:896px;width:348px" onclick="openPop('join')" alt="展开总结" decoding="async">
@@ -827,11 +850,17 @@
 
   /* ---------- 5. 遵义：轻触油灯点亮 / 熄灭 ---------- */
   (function(){
-    var p4 = $('p4');
-    $('lampHit').addEventListener('click', function(){
+    var p4 = $('p4'), hit = $('lampHit'), cue = $('cueLamp');
+    hit.addEventListener('click', function(){
+      var lighting = p4.classList.contains('lamp-off');
       p4.classList.toggle('lamp-off');
       hideHint($('tipLamp'));
+      if (cue) cue.classList.add('off');
+      hit.classList.remove('flash');
+      if (lighting) { void hit.offsetWidth; hit.classList.add('flash'); }
+      if (navigator.vibrate) { try { navigator.vibrate(12); } catch (e) {} }
     });
+    hit.addEventListener('animationend', function(){ hit.classList.remove('flash'); });
   })();
 
   /* ---------- 6. 瑞金 / 赤水：拖动水面泛起涟漪 ---------- */
