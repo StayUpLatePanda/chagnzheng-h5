@@ -40,10 +40,6 @@
   @keyframes flicker{0%,100%{opacity:.42}22%{opacity:.70}38%{opacity:.48}56%{opacity:.80}74%{opacity:.52}}
   @keyframes lampSway{0%,100%{transform:rotate(-.8deg)}50%{transform:rotate(.9deg)}}
 
-  /* 泸定铁索 */
-  #chain{left:0;top:630px;width:750px;height:760px;transform-origin:50% 0;animation:sway 6s ease-in-out infinite}
-  @keyframes sway{0%,100%{transform:rotate(-.28deg) translateX(-1px)}50%{transform:rotate(.32deg) translateX(2px)}}
-
   /* 路线层：矢量路线卡（经纬度点换算为 750×1334 画布坐标） */
   .rmap{position:absolute;left:0;top:0;width:750px;height:1334px;pointer-events:none;z-index:5}
   .rclip{overflow:hidden}
@@ -215,9 +211,11 @@
   #lampHit.flash #glow{animation:lampFlash .65s ease-out}
   @keyframes lampFlash{0%{opacity:.15}45%{opacity:1}100%{opacity:.6}}
 
-  /* 泸定铁索 */
-  #chain.grab{cursor:grab}
-  #chain.dragging{animation:none!important}
+  /* 泸定铁索：热区覆盖桥上真实铁索，拖动时桥景整体轻晃 */
+  #chainHit{position:absolute;left:0;top:390px;width:750px;height:400px;z-index:2;cursor:grab}
+  #chainHit.dragging{cursor:grabbing}
+  #p6 .bg{transform-origin:50% 42%;will-change:transform;transition:transform .9s cubic-bezier(.2,1.5,.3,1)}
+  #p6 .bg.swaying{transition:none}
 
   /* 会师落款印：居中落款笺，未盖时仅留极淡印影，盖上后朱红清晰 */
   #seal{position:absolute;left:289px;top:998px;width:172px;height:172px;padding:0;border:0;cursor:pointer;
@@ -411,7 +409,7 @@
 
   @media (prefers-reduced-motion:reduce){
     .fx .f1,.fx .f2,.hint,#musicTip,#musicBtn .bars i,.tapCue,#seal{animation:none}
-    #flag,#glow,#lamp,#chain,#btnStart{animation:none}
+    #flag,#glow,#lamp,#btnStart{animation:none}
   }
 </style>
 </head>
@@ -498,7 +496,7 @@
   <section class="page" id="p6" data-mood="cool">
     <img class="bg" data-src="assets/bg_luding.webp" alt="" decoding="async">
     <div class="fx"><i class="f1"></i><i class="f2"></i></div>
-    <img class="el-static grab" id="chain" data-src="assets/deco_chain.webp" alt="" decoding="async" draggable="false">
+    <div class="grab" id="chainHit" aria-label="按住铁索左右拖动"></div>
     <div class="hot" onclick="go(2)"></div>
     <img class="el" data-src="assets/btn_expand.webp" style="left:201px;top:896px;width:348px" onclick="openPop('luding')" alt="展开史实" decoding="async">
     <img class="el" data-src="assets/btn_prev.webp" style="left:55px;top:1188px;width:260px" onclick="go(5)" alt="上一节点" decoding="async">
@@ -889,7 +887,12 @@
   })();
 
   /* ---------- 6. 瑞金 / 赤水：拖动水面泛起涟漪 ---------- */
-  function initRipple(canvas, tipId){
+  // 瑞金页水面区域（画布 375×150 局部坐标）：桥两侧各一块水域，中央木桥与上方山岸不生成涟漪
+  var RUIJIN_WATER = [
+    [[0, 38], [184, 38], [185.5, 55], [171.5, 70], [88.5, 150], [0, 150]],
+    [[187, 38], [375, 38], [375, 150], [270, 150], [197.5, 70], [185.5, 55]]
+  ];
+  function initRipple(canvas, tipId, waterPolys){
     var W = 375, H = 150;
     canvas.width = W; canvas.height = H;
     var ctx = canvas.getContext('2d');
@@ -898,12 +901,39 @@
       var r = canvas.getBoundingClientRect();
       return { x: (cx - r.left) / r.width * W, y: (cy - r.top) / r.height * H };
     }
+    function inWater(px, py){
+      if (!waterPolys) return true;
+      for (var p = 0; p < waterPolys.length; p++) {
+        var poly = waterPolys[p], inside = false;
+        for (var i = 0, j = poly.length - 1; i < poly.length; j = i++) {
+          var xi = poly[i][0], yi = poly[i][1], xj = poly[j][0], yj = poly[j][1];
+          if (((yi > py) !== (yj > py)) && (px < (xj - xi) * (py - yi) / (yj - yi) + xi)) inside = !inside;
+        }
+        if (inside) return true;
+      }
+      return false;
+    }
     function add(x, y, s){
+      if (!inWater(x, y)) return;
       rings.push({ x: x, y: y, r: 2, a: 0.55 * s, vr: 0.55 + Math.random() * 0.25 });
       if (rings.length > 28) rings.shift();
     }
     function draw(){
       ctx.clearRect(0, 0, W, H);
+      var clipped = rings.length && waterPolys;
+      if (clipped) {
+        ctx.save();
+        ctx.beginPath();
+        for (var p = 0; p < waterPolys.length; p++) {
+          var poly = waterPolys[p];
+          for (var q = 0; q < poly.length; q++) {
+            if (q === 0) ctx.moveTo(poly[q][0], poly[q][1]);
+            else ctx.lineTo(poly[q][0], poly[q][1]);
+          }
+          ctx.closePath();
+        }
+        ctx.clip();
+      }
       for (var i = rings.length - 1; i >= 0; i--) {
         var g = rings[i];
         g.r += g.vr; g.a *= 0.972;
@@ -917,6 +947,7 @@
         ctx.strokeStyle = 'rgba(255,255,255,' + (g.a * 0.45).toFixed(3) + ')';
         ctx.lineWidth = 1; ctx.stroke();
       }
+      if (clipped) ctx.restore();
       if (rings.length) raf = requestAnimationFrame(draw);
       else { raf = null; ctx.clearRect(0, 0, W, H); }
     }
@@ -936,31 +967,30 @@
       function(){ lastPt = null; }
     );
   }
-  initRipple($('ripP3'), 'tipRipP3');
+  initRipple($('ripP3'), 'tipRipP3', RUIJIN_WATER);
   initRipple($('ripP5'), 'tipRipP5');
 
-  /* ---------- 7. 泸定：按住铁索左右拖动 ---------- */
+  /* ---------- 7. 泸定：按住桥上铁索左右拖动，桥景轻晃 ---------- */
   (function(){
-    var chain = $('chain'), startX = 0;
-    function setDeg(d){
-      chain.style.transform = 'rotate(' + d.toFixed(2) + 'deg) translateX(' + (d * 7).toFixed(1) + 'px)';
+    var hit = $('chainHit'), scene = document.querySelector('#p6 .bg'), startX = 0;
+    function setSway(d){
+      scene.style.transform = 'scale(1.04) translateX(' + (d * 10).toFixed(1) + 'px) rotate(' + d.toFixed(2) + 'deg)';
     }
-    bindDrag(chain,
+    bindDrag(hit,
       function(cx){
         startX = cx;
-        chain.classList.add('dragging');
-        chain.style.transition = 'none';
+        hit.classList.add('dragging');
+        scene.classList.add('swaying');
         hideHint($('tipChain'));
       },
       function(cx){
         var dx = (cx - startX) / stageScale();
-        setDeg(Math.max(-6, Math.min(6, dx * 0.016)));
+        setSway(Math.max(-0.8, Math.min(0.8, dx * 0.006)));
       },
       function(){
-        chain.classList.remove('dragging');
-        chain.style.transition = 'transform .9s cubic-bezier(.2,1.5,.3,1)';
-        setDeg(0);
-        setTimeout(function(){ chain.style.transition = ''; chain.style.transform = ''; }, 920);
+        hit.classList.remove('dragging');
+        scene.classList.remove('swaying');
+        scene.style.transform = '';
       }
     );
   })();
